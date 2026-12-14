@@ -11,13 +11,17 @@ LibMates ist eine Web-App fuer Studierende ab 16 Jahren in der EU: ein virtuelle
 - **Frontend:** Next.js 16 (App Router, Turbopack, `cacheComponents` aktiv) mit TypeScript
   - WICHTIG: Next 16 weicht von aelterem Wissen ab. Vor neuem Next-Code die Doku in `node_modules/next/dist/docs/` lesen (siehe AGENTS.md)
   - Kein `export const dynamic`; dynamische Daten in `<Suspense>` + `await connection()` oder `"use cache"`
-- **UI:** Tailwind CSS v4 (Tokens in `src/app/globals.css`) + shadcn/ui
+- **UI:** Tailwind CSS v4 (Tokens in `src/app/globals.css`). Basis-Komponenten (Panel, Button, Field) in `src/components/ui/form.tsx`; shadcn/ui erst bei Bedarf
 - **Backend:** Next.js Route Handlers / Server Actions (im selben Projekt)
 - **Datenbank:** Supabase PostgreSQL (EU, eu-west-1) via Prisma 7
   - Config: `prisma7.config.ts` (CLI nutzt `DIRECT_URL`, Session-Pooler 5432)
   - Runtime: `src/lib/db.ts` mit `@prisma/adapter-pg` (nutzt `DATABASE_URL`, Transaction-Pooler 6543)
   - Generierter Client: `src/generated/prisma` (git-ignored, Import `@/generated/prisma/client`)
-- **Authentifizierung:** NextAuth.js (Credentials, spaeter Social Login)
+- **Authentifizierung:** NextAuth.js v4 (stabil; v5 ist noch Beta), Credentials + JWT-Session
+  - Config: `src/lib/auth.ts`; Server-seitig `getUserId()` (liest Cookies -> nur innerhalb `<Suspense>`)
+  - Routenschutz: `src/proxy.ts` (Next 16 Nachfolger von middleware.ts); oeffentliche Seiten in `PUBLIC_PATHS`
+  - Validierung (Zod 4): `src/lib/validation.ts` – inkl. Altersgrenze 16 (`MIN_AGE`)
+  - Prisma-Fehler P2002: Spaltenname steht bei adapter-pg in `meta.driverAdapterError`, nicht `meta.target`
 - **Echtzeit:** zunaechst Polling, spaeter Supabase Realtime
 - **State Management:** React Context / Zustand (bei Bedarf)
 - **Deployment:** Vercel (Region Dublin `dub1`, nahe der DB). Push auf `main` = Production, andere Branches = Preview

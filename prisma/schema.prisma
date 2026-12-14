@@ -53,6 +53,7 @@ model User {
   theme        Theme    @default(night)
   timeZone     String   @default("Europe/Berlin") @map("time_zone")
   nudgesMuted  Boolean  @default(false) @map("nudges_muted")
+  consentedAt  DateTime @map("consented_at") // privacy policy + terms accepted (GDPR proof)
   createdAt    DateTime @default(now()) @map("created_at")
 
   friendshipsSent     Friendship[]           @relation("FriendshipUser")
