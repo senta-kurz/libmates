@@ -1,0 +1,226 @@
+// LibMates database schema. Conceptual model: SPECS.md §6.
+// Models are PascalCase singular, tables snake_case plural (@@map).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum FriendshipStatus {
+  pending
+  accepted
+}
+
+enum ChallengeType {
+  group_total_minutes
+  single_session_minutes
+}
+
+enum StoreItemType {
+  avatar
+  desk_decoration
+  room_theme
+  streak_repair
+}
+
+enum Theme {
+  night
+  day
+  auto
+}
+
+enum NotificationType {
+  friend_started
+  friend_request
+  quest_completed
+  quest_ending_soon
+  streak_at_risk
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  displayName  String   @unique @map("display_name")
+  avatar       String?
+  dateOfBirth  DateTime @map("date_of_birth") @db.Date
+  coins        Int      @default(0)
+  tickets      Int      @default(0)
+  theme        Theme    @default(night)
+  timeZone     String   @default("Europe/Berlin") @map("time_zone")
+  nudgesMuted  Boolean  @default(false) @map("nudges_muted")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  friendshipsSent     Friendship[]           @relation("FriendshipUser")
+  friendshipsReceived Friendship[]           @relation("FriendshipFriend")
+  sessions            StudySession[]
+  streak              Streak?
+  seat                Seat?
+  challenges          ChallengeParticipant[]
+  messages            CommunityRoomMessage[]
+  notifications       Notification[]
+  items               UserItem[]
+  transactions        UserTransaction[]
+
+  @@map("users")
+}
+
+model Friendship {
+  userId    String           @map("user_id")
+  friendId  String           @map("friend_id")
+  status    FriendshipStatus @default(pending)
+  muted     Boolean          @default(false) // per-friend nudge mute (set by user_id)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user   User @relation("FriendshipUser", fields: [userId], references: [id], onDelete: Cascade)
+  friend User @relation("FriendshipFriend", fields: [friendId], references: [id], onDelete: Cascade)
+
+  @@id([userId, friendId])
+  @@index([friendId])
+  @@map("friendships")
+}
+
+model Seat {
+  id         String  @id // e.g. "study-01"
+  zone       String // "study" | "lounge"
+  x          Int
+  y          Int
+  occupiedBy String? @unique @map("occupied_by")
+
+  occupant User?          @relation(fields: [occupiedBy], references: [id], onDelete: SetNull)
+  sessions StudySession[]
+
+  @@map("seats")
+}
+
+model StudySession {
+  id              String    @id @default(cuid())
+  userId          String    @map("user_id")
+  seatId          String?   @map("seat_id")
+  startedAt       DateTime  @default(now()) @map("started_at")
+  lastHeartbeatAt DateTime  @default(now()) @map("last_heartbeat_at")
+  endedAt         DateTime? @map("ended_at")
+  durationMinutes Int?      @map("duration_minutes")
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  seat Seat? @relation(fields: [seatId], references: [id], onDelete: SetNull)
+
+  @@index([userId, startedAt])
+  @@index([endedAt])
+  @@map("study_sessions")
+}
+
+model Streak {
+  userId        String    @id @map("user_id")
+  currentStreak Int       @default(0) @map("current_streak")
+  longestStreak Int       @default(0) @map("longest_streak")
+  lastStudyDate DateTime? @map("last_study_date") @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("streaks")
+}
+
+/// UI name: Quest
+model Challenge {
+  id            String        @id @default(cuid())
+  title         String
+  description   String
+  type          ChallengeType
+  goalMinutes   Int           @map("goal_minutes")
+  deadline      DateTime
+  rewardCoins   Int           @map("reward_coins")
+  rewardTickets Int           @default(0) @map("reward_tickets")
+  completedAt   DateTime?     @map("completed_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  participants ChallengeParticipant[]
+
+  @@map("challenges")
+}
+
+model ChallengeParticipant {
+  challengeId String    @map("challenge_id")
+  userId      String    @map("user_id")
+  joinedAt    DateTime  @default(now()) @map("joined_at")
+  progress    Int       @default(0) // minutes
+  rewardedAt  DateTime? @map("rewarded_at") // set once -> idempotent payout
+
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([challengeId, userId])
+  @@map("challenge_participants")
+}
+
+model CommunityRoomMessage {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  body      String    @db.VarChar(500)
+  reported  Boolean   @default(false)
+  createdAt DateTime  @default(now()) @map("created_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("community_room_messages")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  type      NotificationType
+  message   String
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@map("notifications")
+}
+
+model StoreItem {
+  id         String        @id @default(cuid())
+  name       String
+  type       StoreItemType
+  priceCoins Int           @map("price_coins")
+  asset      String?
+
+  owners UserItem[]
+
+  @@map("store_items")
+}
+
+model UserItem {
+  userId   String  @map("user_id")
+  itemId   String  @map("item_id")
+  quantity Int     @default(1)
+  equipped Boolean @default(false)
+
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item StoreItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([userId, itemId])
+  @@map("user_items")
+}
+
+/// Append-only coin ledger. Every change to users.coins needs a row here.
+model UserTransaction {
+  id        String   @id @default(cuid())
+  userId    String?  @map("user_id") // null after account deletion (anonymised)
+  amount    Int // positive = earned, negative = spent
+  reason    String // "quest_reward" | "purchase" | ...
+  refId     String?  @map("ref_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@map("user_transactions")
+}

@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* Design tokens: see CLAUDE.md "Farbpalette". Panels look the same in day and night mode. */
+@theme inline {
+  --font-sans: var(--font-pixel), monospace;
+
+  --color-panel: #e0f4f5;
+  --color-panel-active: #cdebed;
+  --color-timer: #d4edc9;
+  --color-accent: #f7923a;
+  --color-coin: #f5b83d;
+  --color-ticket: #e53935;
+  --color-ink: #1f2a30;
+  --color-muted: #9aa5aa;
+
+  /* Room art / page background */
+  --color-night-bg: #1a1b2e;
+  --color-night-bg-2: #2d2b55;
+  --color-day-bg: #faf3e0;
+  --color-day-bg-2: #f5f0e8;
+}
+
+body {
+  background: var(--color-night-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+}

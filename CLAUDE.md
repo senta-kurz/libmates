@@ -1,25 +1,27 @@
 # LibMates
 
 ## Beschreibung
-LibMates ist eine Web-App fuer Studierende ab 16 Jahren in der EU, die gemeinsam lernen und ihre Produktivitaet steigern moechten — egal wo sie sich befinden. Die App bietet einen virtuellen, kollaborativen Lernraum, der auf jedem Computer laeuft.
+LibMates ist eine Web-App fuer Studierende ab 16 Jahren in der EU: ein virtueller, kollaborativer Lernraum zum gemeinsamen Lernen.
 
-## Tech-Stack (Lokal-First)
-- **Frontend:** Next.js 14+ (App Router) mit TypeScript
-- **UI:** Tailwind CSS + shadcn/ui Komponentenbibliothek
-- **Backend:** Next.js API Routes (im selben Projekt)
-- **Datenbank:** SQLite via Prisma ORM (laeuft lokal, keine Installation noetig)
-- **Authentifizierung:** NextAuth.js (lokale Credentials, spaeter Social Login)
-- **Echtzeit (lokal):** Polling / Server-Sent Events (spaeter WebSockets oder Supabase)
+> **Diese Datei = WIE gebaut wird** (Stack, Struktur, Konventionen, Design-Regeln, Befehle).
+> **[SPECS.md](SPECS.md) = WAS gebaut wird** (Screens, Features, Regeln, Akzeptanzkriterien, Datenmodell, DSGVO, offene Fragen).
+> Vor jeder Feature-Arbeit den passenden Abschnitt in SPECS.md lesen. Produktentscheidungen dort eintragen, nicht hier.
+
+## Tech-Stack (gehostet ab Tag 1)
+- **Frontend:** Next.js 16 (App Router, Turbopack, `cacheComponents` aktiv) mit TypeScript
+  - WICHTIG: Next 16 weicht von aelterem Wissen ab. Vor neuem Next-Code die Doku in `node_modules/next/dist/docs/` lesen (siehe AGENTS.md)
+  - Kein `export const dynamic`; dynamische Daten in `<Suspense>` + `await connection()` oder `"use cache"`
+- **UI:** Tailwind CSS v4 (Tokens in `src/app/globals.css`) + shadcn/ui
+- **Backend:** Next.js Route Handlers / Server Actions (im selben Projekt)
+- **Datenbank:** Supabase PostgreSQL (EU, eu-west-1) via Prisma 7
+  - Config: `prisma7.config.ts` (CLI nutzt `DIRECT_URL`, Session-Pooler 5432)
+  - Runtime: `src/lib/db.ts` mit `@prisma/adapter-pg` (nutzt `DATABASE_URL`, Transaction-Pooler 6543)
+  - Generierter Client: `src/generated/prisma` (git-ignored, Import `@/generated/prisma/client`)
+- **Authentifizierung:** NextAuth.js (Credentials, spaeter Social Login)
+- **Echtzeit:** zunaechst Polling, spaeter Supabase Realtime
 - **State Management:** React Context / Zustand (bei Bedarf)
-- **Deployment:** Erstmal lokal, spaeter Vercel + Cloud-Datenbank
+- **Deployment:** Vercel (Region Dublin `dub1`, nahe der DB). Push auf `main` = Production, andere Branches = Preview
 - **Sprache:** TypeScript durchgehend
-
-### Spaetere Migration zu Cloud
-Wenn die App online gehen soll, wird migriert:
-- SQLite → Supabase (PostgreSQL) oder PlanetScale
-- NextAuth Credentials → Supabase Auth oder Social Login
-- Polling → Supabase Realtime / WebSockets
-- Lokaler Dev-Server → Vercel Deployment
 
 ## Projektstruktur
 ```
@@ -39,60 +41,25 @@ libmates/
 │   │   ├── social/           # Friend List, Notifications, Chat
 │   │   └── gamification/     # Streaks, Challenges, Rewards
 │   ├── lib/                  # Hilfsfunktionen & Konfiguration
-│   │   ├── db.ts             # Prisma Client Instance
+│   │   ├── db.ts             # Prisma Client (Supabase via adapter-pg)
 │   │   ├── auth.ts           # NextAuth Konfiguration
 │   │   ├── utils.ts          # Allgemeine Hilfsfunktionen
 │   │   └── constants.ts      # App-weite Konstanten
 │   ├── hooks/                # Custom React Hooks
 │   └── types/                # TypeScript Typen & Interfaces
 ├── prisma/
-│   └── schema.prisma         # Datenbank-Schema (SQLite)
+│   ├── schema.prisma         # Datenbank-Schema (PostgreSQL)
+│   ├── migrations/           # Prisma-Migrationen (committen!)
+│   └── seed.ts               # Seed-Daten
 ├── public/                   # Statische Dateien (Icons, Bilder)
 └── CLAUDE.md
 ```
 
-## Datenbank-Schema (SQLite via Prisma)
-
-### Kerntabellen
-- **profiles** — Nutzerprofil (user_id, display_name, avatar, coins, created_at)
-- **friendships** — Freundschaften (user_id, friend_id, status: pending/accepted)
-- **study_sessions** — Lernsitzungen (user_id, started_at, ended_at, duration_minutes)
-- **streaks** — Lernstreaks (user_id, current_streak, longest_streak, last_study_date)
-- **challenges** — Gruppen-Challenges (id, title, description, goal_minutes, reward)
-- **challenge_participants** — Teilnehmer an Challenges (challenge_id, user_id, progress)
-- **community_room_messages** — Chat-Nachrichten im Community Room
-- **notifications** — Push-Benachrichtigungen (user_id, type, message, read)
-- **store_items** — Kaufbare Items (id, name, type, price_coins)
-- **user_items** — Gekaufte Items pro Nutzer
-- **user_transactions** — Coin-Transaktionen (Kaeufe, Rewards)
-
-## Kernfeatures
-
-### 1. Friend Notifications ("Gentle Nudge")
-- Push-Benachrichtigung wenn ein Freund zu lernen beginnt
-- Ziel: leichtes schlechtes Gewissen erzeugen ("Mein Freund lernt schon!")
-- Implementierung (lokal): Polling auf study_sessions Tabelle, spaeter Supabase Realtime
-
-### 2. Community Room (FOMO-Prinzip)
-- Gemeinsamer Pausenraum mit Chat
-- NUR sichtbar/benachrichtigt fuer Nutzer die gerade selbst lernen
-- Belohnt fokussiertes Arbeiten
-
-### 3. Shared Challenges
-- Gruppen-Challenges (z.B. "3 Nutzer muessen 3 Stunden zusammen lernen")
-- Belohnungen: Workspace-Dekorationen, In-Game Waehrung
-- Fortschritt wird in Echtzeit geteilt
-
-### 4. Study Streaks (Duolingo-Prinzip)
-- Taegliche Lernstreaks aufbauen
-- Streaks koennen in der Gruppe geteilt werden
-- Streak Repairs im Store kaufbar
-
-### 5. In-App Store
-- Kosmetische Items (Workspace-Themes, Avatare, Dekorationen)
-- Streak Repairs
-- Study Habit Analyse (Premium-Feature)
-- Bezahlt mit In-Game Coins (verdient durch Challenges) oder echtem Geld
+## Datenbank
+- Konzeptionelles Datenmodell: siehe SPECS.md §6. Die Quelle der Wahrheit fuer Typen ist `prisma/schema.prisma`.
+- Namen: Tabellen snake_case im Plural (`@@map`), Prisma-Modelle PascalCase im Singular.
+- "Quest" (UI) = `challenge` (Code/DB).
+- Coin-Aenderungen immer ueber `user_transactions` in einer Prisma-Transaktion (nie `coins` direkt ohne Ledger-Eintrag aendern).
 
 ## Design & Visueller Stil
 
@@ -102,8 +69,16 @@ libmates/
 - Illustrativer Cartoon-Stil mit weichen Konturen und warmen Farben
 - Referenzbilder liegen in /design/ (Nacht- und Tag-Variante der Bibliothek)
 - Referenzbilder in /design/ dienen NUR als Stil-Referenz, nicht als Asset
+- Welcher Screen welches Mockup ist: siehe SPECS.md §4. Bei Widerspruechen gelten die Mockups.
 
 ### Farbpalette
+- **UI-Panels (in beiden Modi gleich, wie in den Mockups):**
+  - Panel-Hintergrund: Helles Teal (#E0F4F5), aktiv/hover/ausgewaehlter Tab: #CDEBED
+  - Session-Timer-Karte: Helles Gruen (#D4EDC9)
+  - Primaer-Akzent (Pick seat, Join Quest, Fortschrittsbalken): Orange (#F7923A)
+  - Coins: Gold (#F5B83D), Tickets: Rot (#E53935)
+  - Panel-Text: Fast-Schwarz (#1F2A30), sekundaerer Text (z.B. "offline", "days left"): #9AA5AA
+- Die folgenden Modi betreffen Raum-Artwork und Seitenhintergrund, nicht die Panels.
 - **Dark Mode (Nacht/Abend — Standard):**
   - Hintergrund: Tiefes Blau-Lila (#1A1B2E, #2D2B55)
   - Akzent: Warmes Lampenlicht-Orange (#F4A261, #E9C46A)
@@ -127,7 +102,8 @@ libmates/
 ### UI-Elemente (ausserhalb des Lernraums)
 - Abgerundete Ecken (border-radius: 12px-16px)
 - Weiche Schatten, keine harten Kanten
-- Freundliche, runde Schriftart (z.B. Nunito oder Quicksand)
+- Schriftart: **Pixel-Font** wie in den Mockups, fuer alle UI-Texte (Logo, Ueberschriften, Body, Chat). Umsetzung: `Pixelify Sans` via `next/font/google`, Fallback `monospace`. Mindestgroesse 14px fuer Lesbarkeit
+- Panels: helles Teal (siehe Farbpalette), schweben ueber dem Raum-Artwork
 - Buttons: pill-shaped, sanfte Hover-Animationen
 - Icons: Rounded/Outlined Stil (z.B. Lucide Icons)
 - Notifications: Toast-Style, unaufdringlich, oben rechts
@@ -148,13 +124,13 @@ libmates/
 - Authentifizierung: NextAuth.js mit lokalen Credentials (Email + Passwort)
 - Fehlerbehandlung: Try-Catch mit benutzerfreundlichen Fehlermeldungen
 - Responsive Design: Mobile-First (viele Studierende nutzen Laptops/Tablets)
-
-## Zielgruppe
-- Muessen DSGVO-konform behandelt werden
-- Altersverifikation bei Registrierung
+- DSGVO: keine Third-Party-Tracker/Analytics; personenbezogene Daten nur wie in SPECS.md §7 beschrieben speichern/anzeigen
 
 ## Lokale Entwicklung
-- Datenbank: SQLite-Datei liegt in /prisma/dev.db (wird automatisch erstellt)
-- Schema aendern: prisma/schema.prisma bearbeiten, dann `npx prisma db push`
-- Datenbank ansehen (oeffnet Browser-UI auf Port 5555)
-- Seed-Daten: `npx prisma db seed` fuer Testdaten (Demo-Nutzer, Items, Challenges)
+- Env: `.env` (git-ignored) nach Vorlage `.env.example` – `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`. Gleiche Variablen in Vercel setzen
+- Dev-Server: `npm run dev`
+- Schema aendern: `prisma/schema.prisma` bearbeiten, dann `npm run db:migrate -- --name <name>` und Migration committen (kein `db push`)
+- Production-Migrationen laufen automatisch im Vercel-Build (`vercel-build`: `prisma migrate deploy && next build`)
+- Seed-Daten: `npm run db:seed` (Sitze, Store-Items, Quests; idempotent)
+- Datenbank ansehen: `npm run db:studio`
+- Vor dem Commit: `npm run lint` und `npm run build`
