@@ -45,11 +45,11 @@ export function FriendsPanel({ overview }: { overview: FriendsOverview }) {
               <li key={f.id} className="group flex items-center gap-3">
                 <Avatar name={f.displayName} src={f.avatar} dimmed={!studying} />
                 <span className={`flex-1 truncate text-lg ${studying ? "" : "text-muted"}`}>{f.displayName}</span>
-                <span className={`hidden text-sm sm:inline ${studying ? "" : "text-muted"}`}>
+                <span className={`hidden whitespace-nowrap text-sm sm:inline ${studying ? "" : "text-muted"}`}>
                   {f.status.kind === "studying" ? `studying for ${formatStudyTime(f.status.minutes)}` : "offline"}
                 </span>
                 <span
-                  className={`w-20 text-right ${studying ? "" : "text-muted grayscale"}`}
+                  className={`min-w-24 shrink-0 whitespace-nowrap text-right ${studying ? "" : "text-muted grayscale"}`}
                   title={`${f.streak} day streak`}
                 >
                   🔥 {f.streak} {f.streak === 1 ? "day" : "days"}
