@@ -19,6 +19,15 @@ export async function registerUser(_prev: RegisterState, formData: FormData): Pr
   const { email, password, displayName, dateOfBirth, timeZone } = parsed.data;
 
   try {
+    // Friends search by name case-insensitively, so "Mia" and "mia" must not both exist.
+    const nameTaken = await db.user.findFirst({
+      where: { displayName: { equals: displayName, mode: "insensitive" } },
+      select: { id: true },
+    });
+    if (nameTaken) {
+      return { status: "error", fieldErrors: { displayName: ["This name is already taken."] } };
+    }
+
     const passwordHash = await bcrypt.hash(password, 12);
     await db.user.create({
       data: {
