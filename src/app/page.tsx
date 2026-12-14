@@ -1,8 +1,12 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUserId } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getFriendsOverview } from "@/lib/friends";
+import { getOpenSession } from "@/lib/sessions";
+import { effectiveStreak } from "@/lib/streaks";
+import { Heartbeat } from "@/components/library/heartbeat";
 import { Panel } from "@/components/ui/form";
 import { SignOutButton } from "@/components/sign-out-button";
 import { AutoRefresh } from "@/components/auto-refresh";
@@ -15,14 +19,24 @@ async function HomeContent() {
   const userId = await getUserId();
   if (!userId) redirect("/login");
 
-  const [user, overview] = await Promise.all([
+  const [user, overview, open] = await Promise.all([
     db.user.findUnique({
       where: { id: userId },
-      select: { displayName: true, avatar: true, coins: true, tickets: true, streak: { select: { currentStreak: true } } },
+      select: {
+        displayName: true,
+        avatar: true,
+        coins: true,
+        tickets: true,
+        timeZone: true,
+        streak: { select: { currentStreak: true, lastStudyDate: true } },
+      },
     }),
     getFriendsOverview(userId),
+    getOpenSession(userId),
   ]);
   if (!user) redirect("/login");
+
+  const studyingFriends = overview.friends.filter((f) => f.status.kind === "studying");
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -33,7 +47,7 @@ async function HomeContent() {
             <h1 className="text-2xl">{user.displayName}</h1>
             <div className="flex flex-wrap gap-2 text-sm">
               <span className="rounded-full bg-white px-3 py-1" title="Current streak">
-                🔥 {user.streak?.currentStreak ?? 0}
+                🔥 {effectiveStreak(user.streak, user.timeZone)}
               </span>
               <span className="rounded-full bg-white px-3 py-1" title="Coins">
                 <span className="text-coin">●</span> {user.coins}
@@ -50,9 +64,28 @@ async function HomeContent() {
       </div>
 
       <div className="flex flex-col gap-6">
-        <Panel className="flex min-h-56 flex-col items-center justify-center gap-2 text-center">
-          <h2 className="text-2xl">Study room</h2>
-          <p className="text-muted">The library opens in week 2.</p>
+        <Panel className="flex min-h-56 flex-col items-center justify-center gap-5 bg-[repeating-linear-gradient(90deg,#e9c08f_0_46px,#e2b582_46px_48px)] text-center">
+          <Link
+            href={open?.seatId ? "/library/desk" : "/library"}
+            className="rounded-2xl bg-panel px-8 py-5 text-2xl shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
+          >
+            {open?.seatId ? "BACK TO MY DESK" : "JOIN STUDY ROOM"}
+            <span aria-hidden className="block">→</span>
+          </Link>
+          {studyingFriends.length > 0 && (
+            <div className="flex items-center gap-2 rounded-full bg-panel/90 px-3 py-1.5 shadow">
+              <div className="flex -space-x-3">
+                {studyingFriends.slice(0, 5).map((f) => (
+                  <span key={f.id} className="rounded-full ring-2 ring-panel">
+                    <Avatar name={f.displayName} src={f.avatar} size="sm" />
+                  </span>
+                ))}
+              </div>
+              <span className="text-sm">
+                {studyingFriends.length} {studyingFriends.length === 1 ? "friend is" : "friends are"} studying
+              </span>
+            </div>
+          )}
         </Panel>
         <Panel className="flex min-h-40 flex-col gap-2">
           <h2 className="text-3xl">Quests</h2>
@@ -60,6 +93,7 @@ async function HomeContent() {
         </Panel>
       </div>
       <AutoRefresh />
+      {open && <Heartbeat />}
     </div>
   );
 }

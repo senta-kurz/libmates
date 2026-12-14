@@ -17,12 +17,12 @@ const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.
 
 const DEMO_DOMAIN = "@demo.libmates.invalid";
 const DEMO = [
-  { name: "Mia", streak: 12, studyingMinutes: 65 },
-  { name: "Tom", streak: 15, studyingMinutes: 55 },
-  { name: "Manuel", streak: 14, studyingMinutes: 95 },
-  { name: "Emilia", streak: 9, studyingMinutes: 35 },
-  { name: "Thomas", streak: 7, studyingMinutes: null },
-  { name: "Lia", streak: 6, studyingMinutes: null },
+  { name: "Mia", streak: 12, studyingMinutes: 65, seat: "study-02" },
+  { name: "Tom", streak: 15, studyingMinutes: 55, seat: "study-05" },
+  { name: "Manuel", streak: 14, studyingMinutes: 95, seat: "study-07" },
+  { name: "Emilia", streak: 9, studyingMinutes: 35, seat: "study-12" },
+  { name: "Thomas", streak: 7, studyingMinutes: null, seat: null },
+  { name: "Lia", streak: 6, studyingMinutes: null, seat: null },
 ];
 
 async function remove() {
@@ -52,16 +52,26 @@ async function add(displayName: string) {
       },
     });
 
+    // Last study day = today, so the streak counts as current.
+    const today = new Date(`${new Date(now).toISOString().slice(0, 10)}T00:00:00Z`);
     await db.streak.upsert({
       where: { userId: user.id },
-      update: { currentStreak: demo.streak },
-      create: { userId: user.id, currentStreak: demo.streak, longestStreak: demo.streak },
+      update: { currentStreak: demo.streak, lastStudyDate: today },
+      create: { userId: user.id, currentStreak: demo.streak, longestStreak: demo.streak, lastStudyDate: today },
     });
 
     await db.studySession.deleteMany({ where: { userId: user.id, endedAt: null } });
+    await db.seat.updateMany({ where: { occupiedBy: user.id }, data: { occupiedBy: null } });
     if (demo.studyingMinutes !== null) {
+      // Sit down only if the seat is free (a real user may be there).
+      const { count } = await db.seat.updateMany({ where: { id: demo.seat!, occupiedBy: null }, data: { occupiedBy: user.id } });
       await db.studySession.create({
-        data: { userId: user.id, startedAt: new Date(now - demo.studyingMinutes * 60_000), lastHeartbeatAt: new Date(now) },
+        data: {
+          userId: user.id,
+          seatId: count ? demo.seat : null,
+          startedAt: new Date(now - demo.studyingMinutes * 60_000),
+          lastHeartbeatAt: new Date(now),
+        },
       });
     }
 

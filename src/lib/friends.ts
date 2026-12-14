@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
-
-/** A session counts as live if the client sent a heartbeat within this window (SPECS.md §5.1). */
-export const HEARTBEAT_TIMEOUT_MS = 5 * 60 * 1000;
+import { minutesBetween } from "@/lib/dates";
+import { HEARTBEAT_TIMEOUT_MS } from "@/lib/sessions";
+import { effectiveStreak } from "@/lib/streaks";
 
 export type FriendStatus = { kind: "studying"; minutes: number } | { kind: "offline" };
 
@@ -29,7 +29,8 @@ export async function getFriendsOverview(userId: string, now = new Date()): Prom
       id: true,
       displayName: true,
       avatar: true,
-      streak: { select: { currentStreak: true } },
+      timeZone: true,
+      streak: { select: { currentStreak: true, lastStudyDate: true } },
       sessions: {
         where: { endedAt: null, lastHeartbeatAt: { gte: liveSince } },
         orderBy: { startedAt: "desc" as const },
@@ -58,9 +59,9 @@ export async function getFriendsOverview(userId: string, now = new Date()): Prom
       id: other.id,
       displayName: other.displayName,
       avatar: other.avatar,
-      streak: other.streak?.currentStreak ?? 0,
+      streak: effectiveStreak(other.streak, other.timeZone, now),
       status: live
-        ? { kind: "studying", minutes: Math.max(0, Math.floor((now.getTime() - live.startedAt.getTime()) / 60000)) }
+        ? { kind: "studying", minutes: minutesBetween(live.startedAt, now) }
         : { kind: "offline" },
     });
   }
