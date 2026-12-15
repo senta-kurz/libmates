@@ -73,7 +73,9 @@ export default function DeskPage() {
   return (
     <main
       id="main"
-      className="flex flex-1 flex-col gap-6 bg-[repeating-linear-gradient(180deg,#eaa77a_0_86px,#dc9a6d_86px_90px)] p-4 sm:p-8"
+      className="flex flex-1 flex-col gap-6 bg-[#edb884] bg-[url(/desk/floor.svg)] bg-repeat-y p-4 sm:p-8"
+      // Floor art at full width (never narrower than 1200px, so planks stay readable on phones), repeated downwards.
+      style={{ backgroundSize: "max(100%, 1200px) auto", backgroundPosition: "center top" }}
     >
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-panel/20" />}>
         <DeskContent />
