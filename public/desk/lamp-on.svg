@@ -1,0 +1,49 @@
+<svg width="136" height="129" viewBox="0 0 136 129" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="58.5181" cy="88.5" r="39.5" fill="#A06B32" stroke-width="2" stroke="black"/>
+<circle cx="58.5181" cy="86.5" r="37.5" fill="#BB9047" stroke-width="2" stroke="black"/>
+<circle cx="59.0181" cy="84" r="35" fill="#D7AF56" stroke-width="2" stroke="black"/>
+<circle cx="58.5181" cy="78.5" r="14.5" fill="#BB9047" stroke-width="2" stroke="black"/>
+<ellipse cx="58.5181" cy="75" rx="12.5" ry="12" fill="#D7AF56"/>
+<mask id="stroke0_75_336" fill="white">
+<path d="M71.0181 75C71.0181 81.6274 65.4216 87 58.5181 87C51.6145 87 46.0181 81.6274 46.0181 75C46.0181 68.3726 51.6145 63 58.5181 63C65.4216 63 71.0181 68.3726 71.0181 75Z"/>
+</mask>
+<ellipse cx="58.5181" cy="75" rx="12.5" ry="12" stroke-width="4" stroke="black" mask="url(#stroke0_75_336)"/>
+<ellipse cx="58.5181" cy="72" rx="9.5" ry="9" fill="#D7AF56"/>
+<mask id="stroke1_75_336" fill="white">
+<path d="M68.0181 72C68.0181 76.9706 63.7648 81 58.5181 81C53.2714 81 49.0181 76.9706 49.0181 72C49.0181 67.0294 53.2714 63 58.5181 63C63.7648 63 68.0181 67.0294 68.0181 72Z"/>
+</mask>
+<ellipse cx="58.5181" cy="72" rx="9.5" ry="9" stroke-width="4" stroke="black" mask="url(#stroke1_75_336)"/>
+<path d="M3.12603 21.0495C3.62758 13.1502 10.1807 7 18.0959 7H98.9402C106.855 7 113.409 13.1502 113.91 21.0495L116.005 54.0495C116.554 62.6903 109.694 70 101.035 70H16.0006C7.34246 70 0.482173 62.6903 1.03079 54.0495L3.12603 21.0495Z" fill="url(#paint0_radial_75_336)" stroke-width="2" stroke="black"/>
+<path d="M23.1394 12C19.0742 11.9999 15.0675 12.2341 12.845 13.4737C5.79901 17.4036 6.69113 40 7.69783 40C8.70454 40 11.8156 20.3508 16.9628 17.8947C22.11 15.4386 87.4792 16.9123 102.921 16.9123C104.093 16.9123 104.465 15.5747 104.465 14.4561C104.465 13.3376 104.093 11.9999 102.921 12C97.7736 12.0006 54.5372 12.0005 23.1394 12Z" fill="#E6F874"/>
+<path d="M65.0181 6H53.0181V4C53.0181 4 54.0181 2.00023 59.0181 2C64.0181 1.99977 65.0181 4 65.0181 4V6Z" fill="#D4A83A"/>
+<mask id="stroke2_75_336" maskUnits="userSpaceOnUse" x="51.0181" y="0" width="16" height="8" fill="black">
+<rect fill="white" x="51.0181" width="16" height="8"/>
+<path d="M65.0181 6H53.0181V4C53.0181 4 54.0181 2.00023 59.0181 2C64.0181 1.99977 65.0181 4 65.0181 4V6Z"/>
+</mask>
+<path d="M53.0181 6H65.0181V4C65.0181 4 64.0181 1.99977 59.0181 2C54.0181 2.00023 53.0181 4 53.0181 4V6Z" stroke-width="4" stroke-linejoin="round" stroke="black" mask="url(#stroke2_75_336)"/>
+<path d="M112.018 42V30H110.018C110.018 30 108.018 31 108.018 36C108.018 41 110.018 42 110.018 42H112.018Z" fill="#D4A83A"/>
+<mask id="stroke3_75_336" maskUnits="userSpaceOnUse" x="106.018" y="28" width="8" height="16" fill="black">
+<rect fill="white" x="106.018" y="28" width="8" height="16"/>
+<path d="M112.018 42V30H110.018C110.018 30 108.018 31 108.018 36C108.018 41 110.018 42 110.018 42H112.018Z"/>
+</mask>
+<path d="M112.018 30V42H110.018C110.018 42 108.018 41 108.018 36C108.018 31 110.018 30 110.018 30H112.018Z" stroke-width="4" stroke-linejoin="round" stroke="black" mask="url(#stroke3_75_336)"/>
+<path d="M117.018 41V31L113.018 30C113.018 30 111.018 31 111.018 36C111.018 41 113.018 42 113.018 42L117.018 41Z" fill="#D4A83A"/>
+<mask id="stroke4_75_336" maskUnits="userSpaceOnUse" x="109.018" y="28" width="10" height="16" fill="black">
+<rect fill="white" x="109.018" y="28" width="10" height="16"/>
+<path d="M117.018 41V31L113.018 30C113.018 30 111.018 31 111.018 36C111.018 41 113.018 42 113.018 42L117.018 41Z"/>
+</mask>
+<path d="M117.018 31V41L113.018 42C113.018 42 111.018 41 111.018 36C111.018 31 113.018 30 113.018 30L117.018 31Z" stroke-width="4" stroke-linejoin="round" stroke="black" mask="url(#stroke4_75_336)"/>
+<path d="M126.018 32H132.018C133.123 32 134.018 32.8954 134.018 34V38C134.018 39.1046 133.123 40 132.018 40H126.018V32Z" fill="#D6AD3B" stroke-width="2" stroke="black"/>
+<circle cx="121.018" cy="36" r="7" fill="#E7BF51" stroke-width="2" stroke="black"/>
+<circle cx="82.0181" cy="88" r="4" fill="#E7BF51" stroke-width="2" stroke="black"/>
+<circle cx="82.0181" cy="81" r="2" fill="#E7BF51" stroke="black"/>
+<circle cx="82.0181" cy="77" r="2" fill="#E7BF51" stroke="black"/>
+<circle cx="82.0181" cy="73" r="2" fill="#E7BF51" stroke="black"/>
+<defs>
+<radialGradient id="paint0_radial_75_336" cx="0" cy="0" r="1" gradientTransform="matrix(-4.32811 35.9764 -68.277 -3.77696 61.5643 34.0236)" gradientUnits="userSpaceOnUse">
+<stop offset="0.0288462" stop-color="#F0FF92"/>
+<stop offset="0.350962" stop-color="#DEF35B"/>
+<stop offset="1" stop-color="#8FCB3E"/>
+</radialGradient>
+</defs>
+</svg>

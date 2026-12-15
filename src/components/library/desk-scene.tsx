@@ -15,7 +15,15 @@ const pct = (value: number, total: number) => `${(value / total) * 100}%`;
  * Items without artwork yet are emoji placeholders (`size` in cqw).
  */
 type DeskItem = { key: string; left: number; top: number } & (
-  | { src: string; w: number; h: number; width: number; movable?: { key: MovableKey; label: string } }
+  | {
+      src: string;
+      w: number;
+      h: number;
+      width: number;
+      movable?: { key: MovableKey; label: string };
+      /** Switchable item: `src` is the "on" picture, this the "off" one. Starts on. */
+      srcOff?: string;
+    }
   | { emoji: string; size: number }
 );
 
@@ -32,16 +40,16 @@ const ITEMS: DeskItem[] = [
   },
   {
     key: "lamp",
-    src: "/desk/lamp.svg",
+    src: "/desk/lamp-on.svg",
+    srcOff: "/desk/lamp-off.svg",
     w: 136,
     h: 129,
-    // Same scale as the laptop artwork (24% for 241 units).
-    width: 13.5,
+    width: 18,
     left: 50,
     top: 22,
     movable: { key: "lamp", label: "Lamp" },
   },
-  { key: "bottle", emoji: "🧴", size: 8, left: 62, top: 22 },
+  { key: "bottle", emoji: "🧴", size: 8, left: 68, top: 22 },
   { key: "book", emoji: "📖", size: 10, left: 52, top: 68 },
 ];
 
@@ -101,7 +109,13 @@ export function DeskScene({ layout = {} }: { layout?: DeskLayout }) {
                   w={item.w}
                   h={item.h}
                   width={item.width}
-                  initial={layout[item.movable.key] ?? { left: item.left, top: item.top }}
+                  initial={{
+                    left: layout[item.movable.key]?.left ?? item.left,
+                    top: layout[item.movable.key]?.top ?? item.top,
+                  }}
+                  toggle={
+                    item.srcOff ? { srcOff: item.srcOff, initialOn: layout[item.movable.key]?.on ?? true } : undefined
+                  }
                 />
               );
             }
