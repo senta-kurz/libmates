@@ -23,7 +23,7 @@ export function SessionTimer({ startedAt, initialMinutes }: { startedAt?: string
 
   return (
     <div className="rounded-2xl bg-timer px-5 py-3 shadow-lg" role="timer" aria-live="off">
-      <p className="text-sm">current session</p>
+      <p className="text-sm">current study session</p>
       <p className="text-4xl tabular-nums">{format(startedAt ? minutes : 0)}</p>
     </div>
   );
