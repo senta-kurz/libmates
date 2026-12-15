@@ -26,12 +26,12 @@ export function AddFriendForm() {
           autoComplete="off"
           spellCheck={false}
           autoCapitalize="none"
-          className="min-w-0 flex-1 rounded-full border-2 border-panel-active bg-white px-4 py-2 outline-none focus-visible:border-accent focus-visible:ring-4 focus-visible:ring-accent/30"
+          className="min-w-0 flex-1 rounded-full border-2 border-panel-active bg-field px-4 py-2 outline-none placeholder:text-muted focus-visible:border-accent focus-visible:ring-4 focus-visible:ring-accent/30"
         />
         <button
           type="submit"
           disabled={pending}
-          className="rounded-full bg-accent px-5 py-2 shadow-md transition hover:-translate-y-0.5 disabled:opacity-60"
+          className="rounded-full bg-accent px-5 py-2 font-bold text-on-accent shadow-md transition hover:-translate-y-0.5 disabled:opacity-60"
         >
           {pending ? "Adding…" : "Add"}
         </button>

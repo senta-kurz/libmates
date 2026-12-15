@@ -18,7 +18,7 @@ export function FriendsPanel({ overview, nudgesMuted }: { overview: FriendsOverv
           <button
             aria-pressed={!nudgesMuted}
             title="Get a nudge when a friend starts studying"
-            className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm shadow transition hover:-translate-y-0.5 ${nudgesMuted ? "bg-panel-active text-muted" : "bg-white"}`}
+            className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm shadow transition hover:-translate-y-0.5 ${nudgesMuted ? "bg-field text-muted" : "bg-panel-active"}`}
           >
             <span aria-hidden>{nudgesMuted ? "🔕" : "🔔"}</span> Nudges {nudgesMuted ? "off" : "on"}
           </button>
@@ -26,7 +26,7 @@ export function FriendsPanel({ overview, nudgesMuted }: { overview: FriendsOverv
       </div>
 
       {incoming.length > 0 && (
-        <section aria-label="Friend requests" className="flex flex-col gap-2 rounded-xl bg-white/70 p-3">
+        <section aria-label="Friend requests" className="flex flex-col gap-2 rounded-xl bg-field/60 p-3">
           <h3 className="text-sm text-muted">Friend requests</h3>
           {incoming.map((r) => (
             <div key={r.id} className="flex items-center gap-3">
@@ -35,7 +35,7 @@ export function FriendsPanel({ overview, nudgesMuted }: { overview: FriendsOverv
               <form action={acceptFriendRequest.bind(null, r.id)}>
                 <button
                   aria-label={`Accept friend request from ${r.displayName}`}
-                  className="rounded-full bg-accent px-4 py-1.5 text-sm shadow transition hover:-translate-y-0.5">
+                  className="rounded-full bg-accent px-4 py-1.5 text-sm font-bold text-on-accent shadow transition hover:-translate-y-0.5">
                   Accept
                 </button>
               </form>

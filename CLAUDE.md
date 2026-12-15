@@ -76,13 +76,13 @@ libmates/
 - Welcher Screen welches Mockup ist: siehe SPECS.md §4. Bei Widerspruechen gelten die Mockups.
 
 ### Farbpalette
-- **UI-Panels (in beiden Modi gleich, wie in den Mockups):**
-  - Panel-Hintergrund: Helles Teal (#E0F4F5), aktiv/hover/ausgewaehlter Tab: #CDEBED
-  - Session-Timer-Karte: Helles Gruen (#D4EDC9)
-  - Primaer-Akzent (Pick seat, Join Quest, Fortschrittsbalken): Orange (#F7923A)
-  - Coins: Gold (#F5B83D), Tickets: Rot (#E53935)
-  - Panel-Text: Fast-Schwarz (#1F2A30), sekundaerer Text (z.B. "offline", "days left"): #9AA5AA
-- Die folgenden Modi betreffen Raum-Artwork und Seitenhintergrund, nicht die Panels.
+- **Dark Mode ist Standard** fuer die ganze UI (Panels, Seiten). Die Mockups zeigen helle Panels; hier gilt der Style Guide, nicht das Mockup.
+- **UI-Panels im Dark Mode** (Tokens in `globals.css`):
+  - Panel-Hintergrund: #2D2B55 (mit feinem hellem Rand), aktiv/hover/ausgewaehlter Tab und Chips: #3B3970, Eingabefelder: #1A1B2E
+  - Session-Timer-Karte: dunkles Teal (#1F4744)
+  - Primaer-Akzent (Pick seat, Join, Buttons): Lampenlicht-Orange (#F4A261) mit dunklem Text (`text-on-accent`, #1A1B2E)
+  - Coins: Gold (#E9C46A), Tickets/Fehler: Rot (#FF6B66), Freunde/Online: Teal (#4ECDC4)
+  - Text: Weiches Weiss (#F0EDEE), sekundaerer Text: #AEACCB
 - **Dark Mode (Nacht/Abend — Standard):**
   - Hintergrund: Tiefes Blau-Lila (#1A1B2E, #2D2B55)
   - Akzent: Warmes Lampenlicht-Orange (#F4A261, #E9C46A)
@@ -106,8 +106,8 @@ libmates/
 ### UI-Elemente (ausserhalb des Lernraums)
 - Abgerundete Ecken (border-radius: 12px-16px)
 - Weiche Schatten, keine harten Kanten
-- Schriftart: **Pixel-Font** wie in den Mockups, fuer alle UI-Texte (Logo, Ueberschriften, Body, Chat). Umsetzung: `Pixelify Sans` via `next/font/google`, Fallback `monospace`. Mindestgroesse 14px fuer Lesbarkeit
-- Panels: helles Teal (siehe Farbpalette), schweben ueber dem Raum-Artwork
+- Schriftart: freundliche, runde Schrift **Nunito** (via `next/font/google`) fuer alle UI-Texte; Ueberschriften extra-bold. Mindestgroesse 14px fuer Lesbarkeit
+- Panels: dunkel (siehe Farbpalette), schweben ueber dem Raum-Artwork
 - Buttons: pill-shaped, sanfte Hover-Animationen
 - Icons: Rounded/Outlined Stil (z.B. Lucide Icons)
 - Notifications: Toast-Style, unaufdringlich, oben rechts
