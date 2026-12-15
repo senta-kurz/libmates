@@ -1,14 +1,31 @@
 import Link from "next/link";
+import { leaveSeat } from "@/app/actions/sessions";
+import { Avatar } from "@/components/social/avatar";
 
 type Tab = "desk" | "library";
 
-/** Top bar used on app screens: logo (-> Home), optional Desk | Library toggle, coin chip. */
-export function AppHeader({ coins, tab, seated = false }: { coins?: number; tab?: Tab; seated?: boolean }) {
+type AppHeaderProps = {
+  user: { displayName: string; avatar: string | null; coins: number };
+  tab?: Tab;
+  seated?: boolean;
+};
+
+/** Top bar on app screens: logo + profile button (-> Home), Desk | Library toggle, End session + coin chip. */
+export function AppHeader({ user, tab, seated = false }: AppHeaderProps) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <Link href="/" translate="no" className="rounded-2xl bg-panel px-5 py-2 text-3xl shadow-lg transition hover:-translate-y-0.5">
-        LibMates
-      </Link>
+      <div className="flex items-center gap-3">
+        <p translate="no" className="rounded-2xl bg-panel px-5 py-2 text-3xl shadow-lg">
+          LibMates
+        </p>
+        <Link
+          href="/"
+          className="flex items-center gap-2 rounded-full bg-panel py-1.5 pr-5 pl-1.5 shadow-lg transition hover:-translate-y-0.5 hover:bg-panel-active"
+        >
+          <Avatar name={user.displayName} src={user.avatar} size="sm" />
+          Profile
+        </Link>
+      </div>
 
       {tab && (
         <nav aria-label="View" className="flex overflow-hidden rounded-2xl bg-panel-active text-xl shadow-lg">
@@ -35,12 +52,19 @@ export function AppHeader({ coins, tab, seated = false }: { coins?: number; tab?
         </nav>
       )}
 
-      {coins !== undefined && (
+      <div className="flex items-center gap-3">
+        {seated && (
+          <form action={leaveSeat}>
+            <button className="rounded-full bg-panel px-5 py-2 shadow-lg transition hover:-translate-y-0.5 hover:bg-panel-active">
+              End session
+            </button>
+          </form>
+        )}
         <span className="rounded-full bg-panel px-4 py-2 shadow-lg" title="Coins">
-          <span aria-hidden className="text-coin">●</span> <span className="tabular-nums">{coins}</span>
+          <span aria-hidden className="text-coin">●</span> <span className="tabular-nums">{user.coins}</span>
           <span className="sr-only"> coins</span>
         </span>
-      )}
+      </div>
     </header>
   );
 }

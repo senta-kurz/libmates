@@ -6,7 +6,6 @@ import { db } from "@/lib/db";
 import { minutesBetween } from "@/lib/dates";
 import { getFriendsOverview } from "@/lib/friends";
 import { endStaleSessions, getOpenSession } from "@/lib/sessions";
-import { leaveSeat } from "@/app/actions/sessions";
 import { AppHeader } from "@/components/app-header";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Heartbeat } from "@/components/library/heartbeat";
@@ -24,7 +23,7 @@ async function DeskContent() {
   await endStaleSessions();
   const [open, user, overview] = await Promise.all([
     getOpenSession(userId),
-    db.user.findUnique({ where: { id: userId }, select: { coins: true } }),
+    db.user.findUnique({ where: { id: userId }, select: { coins: true, displayName: true, avatar: true } }),
     getFriendsOverview(userId),
   ]);
   if (!open?.seatId || !user) redirect("/library");
@@ -33,18 +32,13 @@ async function DeskContent() {
 
   return (
     <>
-      <AppHeader coins={user.coins} tab="desk" seated />
+      <AppHeader user={user} tab="desk" seated />
       <h1 className="sr-only">My desk</h1>
 
       <div className="grid flex-1 gap-6 lg:grid-cols-[1fr_10rem]">
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <SessionTimer startedAt={open.startedAt.toISOString()} initialMinutes={minutesBetween(open.startedAt, new Date())} />
-            <form action={leaveSeat}>
-              <button className="rounded-full bg-panel px-5 py-2.5 shadow-lg transition hover:-translate-y-0.5 hover:bg-panel-active">
-                End session
-              </button>
-            </form>
           </div>
 
           <div aria-hidden className="relative mx-auto w-full max-w-4xl pb-24">
