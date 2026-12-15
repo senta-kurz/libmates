@@ -16,36 +16,66 @@ const ITEMS: [string, number, number, number][] = [
   ["📖", 52, 68, 10],
 ];
 
-/** The user's desk seen from above (design/desk 1.png): floor shadow, table, items on the table top. */
+/**
+ * The user's desk seen from above (design/desk 1.png): floor shadow, table, items on the table top.
+ * Fills the space it gets (flex-1) and scales the scene to fit both its width and height, so the page never scrolls.
+ */
 export function DeskScene() {
   return (
-    <div aria-hidden className="@container relative mx-auto w-full max-w-5xl" style={{ aspectRatio: `${TABLE.w} / ${SHADOW_BOTTOM}` }}>
-      <Image
-        src="/desk/shadow.svg"
-        alt=""
-        width={SHADOW.w}
-        height={SHADOW.h}
-        className="absolute h-auto"
+    <div
+      aria-hidden
+      className="flex min-h-0 flex-1 items-center justify-center"
+      style={{ containerType: "size" }}
+    >
+      <div
+        className="@container relative"
         style={{
-          left: pct((TABLE.w - SHADOW.w) / 2, TABLE.w),
-          width: pct(SHADOW.w, TABLE.w),
-          top: pct(SHADOW_BOTTOM - SHADOW.h, SHADOW_BOTTOM),
+          aspectRatio: `${TABLE.w} / ${SHADOW_BOTTOM}`,
+          width: `min(100cqw, 100cqh * ${TABLE.w / SHADOW_BOTTOM}, 64rem)`,
         }}
-      />
-      <Image src="/desk/table.svg" alt="" width={TABLE.w} height={TABLE.h} preload className="absolute inset-x-0 top-0 h-auto w-full" />
+      >
+        <Image
+          src="/desk/shadow.svg"
+          alt=""
+          width={SHADOW.w}
+          height={SHADOW.h}
+          className="absolute h-auto"
+          style={{
+            left: pct((TABLE.w - SHADOW.w) / 2, TABLE.w),
+            width: pct(SHADOW.w, TABLE.w),
+            top: pct(SHADOW_BOTTOM - SHADOW.h, SHADOW_BOTTOM),
+          }}
+        />
+        <Image
+          src="/desk/table.svg"
+          alt=""
+          width={TABLE.w}
+          height={TABLE.h}
+          preload
+          className="absolute inset-x-0 top-0 h-auto w-full"
+        />
 
-      {/* Items are positioned inside the table top. */}
-      <div className="absolute inset-x-0 top-0" style={{ height: pct(TABLE.topH, SHADOW_BOTTOM) }}>
-        {ITEMS.map(([emoji, left, top, size]) => (
-          <span
-            key={emoji}
-            className="absolute leading-none drop-shadow-md"
-            // `transform`, not Tailwind's translate: reduced motion resets `translate` globally (globals.css).
-            style={{ left: `${left}%`, top: `${top}%`, fontSize: `${size}cqw`, transform: "translate(-50%, -50%)" }}
-          >
-            {emoji}
-          </span>
-        ))}
+        {/* Items are positioned inside the table top. */}
+        <div
+          className="absolute inset-x-0 top-0"
+          style={{ height: pct(TABLE.topH, SHADOW_BOTTOM) }}
+        >
+          {ITEMS.map(([emoji, left, top, size]) => (
+            <span
+              key={emoji}
+              className="absolute leading-none drop-shadow-md"
+              // `transform`, not Tailwind's translate: reduced motion resets `translate` globally (globals.css).
+              style={{
+                left: `${left}%`,
+                top: `${top}%`,
+                fontSize: `${size}cqw`,
+                transform: "translate(-50%, -50%)",
+              }}
+            >
+              {emoji}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );

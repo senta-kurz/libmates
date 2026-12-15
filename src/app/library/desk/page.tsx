@@ -36,8 +36,8 @@ async function DeskContent() {
       <AppHeader user={user} tab="desk" seated />
       <h1 className="sr-only">My desk</h1>
 
-      <div className="grid flex-1 gap-6 lg:grid-cols-[1fr_10rem]">
-        <div className="flex flex-col gap-6">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-6">
+        <div className="flex min-h-0 flex-1 flex-col gap-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <SessionTimer startedAt={open.startedAt.toISOString()} initialMinutes={minutesBetween(open.startedAt, new Date())} />
           </div>
@@ -45,13 +45,17 @@ async function DeskContent() {
           <DeskScene />
         </div>
 
-        <aside aria-label="Friends studying now" className="flex h-fit flex-col gap-4 rounded-2xl bg-panel p-4 shadow-lg">
-          <h2 className="text-center text-sm text-muted">studying now</h2>
+        {/* Phones: a horizontal strip under the desk. Desktop: a column on the right that scrolls inside itself. */}
+        <aside
+          aria-label="Friends studying now"
+          className="flex shrink-0 items-center gap-4 overflow-x-auto rounded-2xl bg-panel p-3 shadow-lg lg:h-fit lg:max-h-full lg:w-40 lg:flex-col lg:items-stretch lg:overflow-x-visible lg:overflow-y-auto lg:p-4"
+        >
+          <h2 className="shrink-0 text-center text-sm text-muted">studying now</h2>
           {studyingFriends.length === 0 ? (
             <p className="text-center text-sm text-muted">None of your friends right now.</p>
           ) : (
             studyingFriends.map((f) => (
-              <div key={f.id} className="flex flex-col items-center gap-1">
+              <div key={f.id} className="flex w-16 shrink-0 flex-col items-center gap-1 lg:w-auto">
                 <span className="relative">
                   <Avatar name={f.displayName} src={f.avatar} />
                   <span className="absolute right-0 bottom-0 size-3 rounded-full bg-[#4ecdc4] ring-2 ring-panel" />
@@ -73,7 +77,8 @@ export default function DeskPage() {
   return (
     <main
       id="main"
-      className="flex flex-1 flex-col gap-6 bg-[#edb884] bg-[url(/desk/floor.svg)] bg-repeat-y p-4 sm:p-8"
+      // Exactly one screen high: the desk view never scrolls.
+      className="flex h-dvh flex-col gap-4 overflow-hidden bg-[#edb884] bg-[url(/desk/floor.svg)] bg-repeat-y p-4 sm:gap-6 sm:p-8"
       // Floor art at full width (never narrower than 1200px, so planks stay readable on phones), repeated downwards.
       style={{ backgroundSize: "max(100%, 1200px) auto", backgroundPosition: "center top" }}
     >
