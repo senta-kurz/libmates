@@ -27,8 +27,10 @@ const SAVE_DELAY_MS = 600;
 export function MovableDeskItem({ item, label, src, w, h, width, initial }: Props) {
   const [pos, setPos] = useState(initial);
   const [dragging, setDragging] = useState(false);
+  /** While dragging, the item moves by this pixel offset via `transform` only; left/top are set on drop. */
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
   const ref = useRef<HTMLButtonElement>(null);
-  const drag = useRef<{ x: number; y: number; start: DeskPosition; areaW: number; areaH: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; areaW: number; areaH: number; next: DeskPosition } | null>(null);
   const saveTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(saveTimer.current), []);
@@ -53,31 +55,35 @@ export function MovableDeskItem({ item, label, src, w, h, width, initial }: Prop
     }, delay);
   }
 
+  // Safari leaves smeared trails when an element is moved through left/top. During a drag only `transform`
+  // changes (the compositor moves the finished layer, nothing is repainted); the real position is set on drop.
   function onPointerDown(e: PointerEvent<HTMLButtonElement>) {
     if (e.button !== 0) return;
     const area = e.currentTarget.parentElement?.getBoundingClientRect();
     if (!area) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, y: e.clientY, start: pos, areaW: area.width, areaH: area.height };
+    drag.current = { x: e.clientX, y: e.clientY, areaW: area.width, areaH: area.height, next: pos };
     setDragging(true);
   }
 
   function onPointerMove(e: PointerEvent<HTMLButtonElement>) {
     const d = drag.current;
     if (!d) return;
-    setPos(
-      clamp({
-        left: d.start.left + ((e.clientX - d.x) / d.areaW) * 100,
-        top: d.start.top + ((e.clientY - d.y) / d.areaH) * 100,
-      }),
-    );
+    d.next = clamp({
+      left: pos.left + ((e.clientX - d.x) / d.areaW) * 100,
+      top: pos.top + ((e.clientY - d.y) / d.areaH) * 100,
+    });
+    setOffset({ x: ((d.next.left - pos.left) / 100) * d.areaW, y: ((d.next.top - pos.top) / 100) * d.areaH });
   }
 
   function onPointerUp() {
-    if (!drag.current) return;
+    const d = drag.current;
+    if (!d) return;
     drag.current = null;
     setDragging(false);
-    save(pos);
+    setOffset({ x: 0, y: 0 });
+    setPos(d.next);
+    save(d.next);
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
@@ -110,7 +116,7 @@ export function MovableDeskItem({ item, label, src, w, h, width, initial }: Prop
         left: `${pos.left}%`,
         top: `${pos.top}%`,
         width: `${width}%`,
-        transform: `translate(-50%, -50%)${dragging ? " scale(1.04)" : ""}`,
+        transform: `translate3d(calc(-50% + ${offset.x}px), calc(-50% + ${offset.y}px), 0)${dragging ? " scale(1.04)" : ""}`,
       }}
     >
       <Image src={src} alt="" width={w} height={h} preload draggable={false} className="pointer-events-none h-auto w-full" />
