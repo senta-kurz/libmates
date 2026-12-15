@@ -11,6 +11,8 @@ export type FriendSummary = {
   avatar: string | null;
   streak: number;
   status: FriendStatus;
+  /** I muted nudges from this friend. */
+  nudgesMuted: boolean;
 };
 
 export type FriendRequest = { id: string; displayName: string; avatar: string | null };
@@ -60,6 +62,7 @@ export async function getFriendsOverview(userId: string, now = new Date()): Prom
       displayName: other.displayName,
       avatar: other.avatar,
       streak: effectiveStreak(other.streak, other.timeZone, now),
+      nudgesMuted: row.userId === userId ? row.userMuted : row.friendMuted,
       status: live
         ? { kind: "studying", minutes: minutesBetween(live.startedAt, now) }
         : { kind: "offline" },

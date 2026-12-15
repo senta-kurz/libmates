@@ -105,6 +105,10 @@ Priority: **P0** = MVP, **P1** = soon after, **P2** = later.
   - Nudges are limited to 1 per friend per 2 hours.
   - The user can turn nudges off globally or per friend.
   - Nudges are only sent to users who are not studying themselves.
+  - Only starting a new session nudges; moving to another seat doesn't.
+  - The toast has **Join** (→ library), **Mute <name>** and ✕. It closes after 8 s, but not while it's hovered or focused. At most 3 are shown at once.
+  - A nudge is dropped silently if, by the time it would show, it's older than 10 minutes, the friend has stopped studying, or the user has started studying.
+  - Mute controls: a global "Nudges on/off" toggle in the Friends panel header and a bell per friend row. Settings (P1) will show the same switches.
 - **Acceptance:**
   - If A and B are friends and B starts a session, A gets a nudge within 30 seconds (polling), unless A is studying or has muted B.
 

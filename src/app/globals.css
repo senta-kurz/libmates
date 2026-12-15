@@ -18,6 +18,14 @@
   --color-night-bg-2: #2d2b55;
   --color-day-bg: #faf3e0;
   --color-day-bg-2: #f5f0e8;
+
+  --animate-toast-in: toast-in 200ms ease-out;
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
 }
 
 html {

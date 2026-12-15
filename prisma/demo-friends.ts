@@ -6,6 +6,7 @@
  *
  * Demo users get a random password nobody knows, so no one can log in as them.
  * "Studying" demo sessions go stale after 5 minutes without heartbeat. Run the script again to refresh them.
+ * Emilia "just started" and sends you a nudge (toast on Home/Library within 20 s) unless you muted nudges.
  */
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
@@ -20,7 +21,7 @@ const DEMO = [
   { name: "Mia", streak: 12, studyingMinutes: 65, seat: "study-02" },
   { name: "Tom", streak: 15, studyingMinutes: 55, seat: "study-05" },
   { name: "Manuel", streak: 14, studyingMinutes: 95, seat: "study-07" },
-  { name: "Emilia", streak: 9, studyingMinutes: 35, seat: "study-12" },
+  { name: "Emilia", streak: 9, studyingMinutes: 2, seat: "study-12", nudge: true },
   { name: "Thomas", streak: 7, studyingMinutes: null, seat: null },
   { name: "Lia", streak: 6, studyingMinutes: null, seat: null },
 ];
@@ -33,7 +34,7 @@ async function remove() {
 async function add(displayName: string) {
   const me = await db.user.findFirst({
     where: { displayName: { equals: displayName, mode: "insensitive" } },
-    select: { id: true, displayName: true },
+    select: { id: true, displayName: true, nudgesMuted: true },
   });
   if (!me) throw new Error(`No user with display name "${displayName}". Register first, then run this again.`);
 
@@ -75,11 +76,18 @@ async function add(displayName: string) {
       });
     }
 
-    await db.friendship.upsert({
+    const friendship = await db.friendship.upsert({
       where: { userId_friendId: { userId: user.id, friendId: me.id } },
       update: { status: "accepted" },
       create: { userId: user.id, friendId: me.id, status: "accepted" },
     });
+
+    // Demo nudge: respects your mutes, but skips the 2-hour limit so every run can show one.
+    if ("nudge" in demo && !me.nudgesMuted && !friendship.friendMuted) {
+      await db.notification.create({
+        data: { userId: me.id, actorId: user.id, type: "friend_started", message: `${demo.name} just started studying 📚` },
+      });
+    }
   }
   console.log(`${DEMO.length} demo friends ready for ${me.displayName}. Studying status lasts 5 minutes; rerun to refresh.`);
 }

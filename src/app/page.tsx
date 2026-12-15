@@ -12,6 +12,7 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Avatar } from "@/components/social/avatar";
 import { FriendsPanel } from "@/components/social/friends-panel";
+import { NudgeToasts } from "@/components/social/nudge-toasts";
 
 // Home (SPECS.md §4.1, design/Home.png).
 
@@ -29,6 +30,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         coins: true,
         tickets: true,
         timeZone: true,
+        nudgesMuted: true,
         streak: { select: { currentStreak: true, lastStudyDate: true } },
       },
     }),
@@ -73,7 +75,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
             </div>
           </div>
         </Panel>
-        <FriendsPanel overview={overview} />
+        <FriendsPanel overview={overview} nudgesMuted={user.nudgesMuted} />
       </div>
 
       <div className="flex flex-col gap-6">
@@ -106,7 +108,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         </Panel>
       </div>
       <AutoRefresh />
-      {open && <Heartbeat />}
+      {open ? <Heartbeat /> : <NudgeToasts />}
     </div>
   );
 }

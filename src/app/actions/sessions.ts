@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { getUserId } from "@/lib/auth";
 import { endStaleSessions, finishSession, getOpenSession } from "@/lib/sessions";
+import { sendStudyNudges } from "@/lib/nudges";
 
 async function requireUserId() {
   const userId = await getUserId();
@@ -24,16 +26,16 @@ export async function takeSeat(seatId: string) {
   const open = await getOpenSession(userId);
 
   // Claim atomically: only succeeds if the seat is still free (first one wins).
-  const claimed = await db.$transaction(async (tx) => {
+  const claimed = await db.$transaction(async (tx): Promise<"started" | "moved" | false> => {
     await tx.seat.updateMany({ where: { occupiedBy: userId }, data: { occupiedBy: null } });
     const { count } = await tx.seat.updateMany({ where: { id: seatId, occupiedBy: null }, data: { occupiedBy: userId } });
     if (count === 0) return false;
     if (open) {
       await tx.studySession.update({ where: { id: open.id }, data: { seatId, lastHeartbeatAt: new Date() } });
-    } else {
-      await tx.studySession.create({ data: { userId, seatId } });
+      return "moved";
     }
-    return true;
+    await tx.studySession.create({ data: { userId, seatId } });
+    return "started";
   });
 
   if (!claimed) {
@@ -42,6 +44,11 @@ export async function takeSeat(seatId: string) {
       await db.seat.updateMany({ where: { id: open.seatId, occupiedBy: null }, data: { occupiedBy: userId } });
     }
     redirect("/library?error=taken");
+  }
+
+  // A new session nudges friends (SPECS.md §5.2). Runs after the response so taking a seat stays fast.
+  if (claimed === "started") {
+    after(() => sendStudyNudges(userId).catch((error) => console.error("sendStudyNudges failed:", error)));
   }
 
   revalidatePath("/library");

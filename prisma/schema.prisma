@@ -63,7 +63,8 @@ model User {
   seat                Seat?
   challenges          ChallengeParticipant[]
   messages            CommunityRoomMessage[]
-  notifications       Notification[]
+  notifications       Notification[]         @relation("NotificationUser")
+  notificationsCaused Notification[]         @relation("NotificationActor")
   items               UserItem[]
   transactions        UserTransaction[]
 
@@ -71,11 +72,13 @@ model User {
 }
 
 model Friendship {
-  userId    String           @map("user_id")
-  friendId  String           @map("friend_id")
-  status    FriendshipStatus @default(pending)
-  muted     Boolean          @default(false) // per-friend nudge mute (set by user_id)
-  createdAt DateTime         @default(now()) @map("created_at")
+  userId      String           @map("user_id")
+  friendId    String           @map("friend_id")
+  status      FriendshipStatus @default(pending)
+  // Per-friend nudge mutes, one per direction (the pair has only one row).
+  userMuted   Boolean          @default(false) @map("muted") // user_id muted friend_id
+  friendMuted Boolean          @default(false) @map("friend_muted") // friend_id muted user_id
+  createdAt   DateTime         @default(now()) @map("created_at")
 
   user   User @relation("FriendshipUser", fields: [userId], references: [id], onDelete: Cascade)
   friend User @relation("FriendshipFriend", fields: [friendId], references: [id], onDelete: Cascade)
@@ -177,12 +180,16 @@ model Notification {
   userId    String           @map("user_id")
   type      NotificationType
   message   String
+  actorId   String?          @map("actor_id") // who triggered it, e.g. the friend who started studying
   read      Boolean          @default(false)
   createdAt DateTime         @default(now()) @map("created_at")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user  User  @relation("NotificationUser", fields: [userId], references: [id], onDelete: Cascade)
+  actor User? @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
 
   @@index([userId, read])
+  @@index([userId, actorId, createdAt])
+  @@index([actorId])
   @@map("notifications")
 }
 

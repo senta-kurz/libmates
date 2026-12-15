@@ -137,5 +137,5 @@ libmates/
 - Production-Migrationen laufen automatisch im Vercel-Build (`vercel-build`: `prisma migrate deploy && next build`)
 - Seed-Daten: `npm run db:seed` (Sitze, Store-Items, Quests; idempotent)
 - Datenbank ansehen: `npm run db:studio`
-- Demo-Freunde (Mia, Tom, …) fuer einen Account: `npm run db:demo-friends -- <Anzeigename>`; entfernen mit `-- --remove`. Achtung: es gibt nur EINE Datenbank (auch Production)
+- Demo-Freunde (Mia, Tom, …) fuer einen Account: `npm run db:demo-friends -- <Anzeigename>`; entfernen mit `-- --remove`. Emilia schickt dabei einen Nudge (Toast auf Home/Library). Achtung: es gibt nur EINE Datenbank (auch Production)
 - Vor dem Commit: `npm run lint` und `npm run build`

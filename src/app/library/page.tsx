@@ -10,6 +10,7 @@ import { AutoRefresh } from "@/components/auto-refresh";
 import { Heartbeat } from "@/components/library/heartbeat";
 import { ReplaceUrl } from "@/components/replace-url";
 import { Room } from "@/components/library/room";
+import { NudgeToasts } from "@/components/social/nudge-toasts";
 import { SessionTimer } from "@/components/library/session-timer";
 
 export const metadata: Metadata = { title: "Library · LibMates" };
@@ -61,7 +62,7 @@ async function LibraryContent({ searchParams }: { searchParams: PageProps<"/libr
 
       <Room seats={seats} meId={userId} friendIds={friendIds} />
 
-      {seated && <Heartbeat />}
+      {seated ? <Heartbeat /> : <NudgeToasts />}
       <AutoRefresh intervalMs={15_000} />
     </>
   );
