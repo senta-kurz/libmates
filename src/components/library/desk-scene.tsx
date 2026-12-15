@@ -1,4 +1,6 @@
 import Image from "next/image";
+import type { DeskLayout, MovableDeskItem as MovableKey } from "@/lib/desk";
+import { MovableDeskItem } from "./movable-desk-item";
 
 // Artwork size in SVG units (public/desk/table.svg, public/desk/shadow.svg).
 const TABLE = { w: 1231, h: 675, topH: 494 };
@@ -13,12 +15,21 @@ const pct = (value: number, total: number) => `${(value / total) * 100}%`;
  * Items without artwork yet are emoji placeholders (`size` in cqw).
  */
 type DeskItem = { key: string; left: number; top: number } & (
-  | { src: string; w: number; h: number; width: number }
+  | { src: string; w: number; h: number; width: number; movable?: { key: MovableKey; label: string } }
   | { emoji: string; size: number }
 );
 
 const ITEMS: DeskItem[] = [
-  { key: "laptop", src: "/desk/laptop.svg", w: 241, h: 265, width: 19, left: 27, top: 47 },
+  {
+    key: "laptop",
+    src: "/desk/laptop.svg",
+    w: 241,
+    h: 265,
+    width: 24,
+    left: 27,
+    top: 47,
+    movable: { key: "laptop", label: "Laptop" },
+  },
   { key: "lamp", emoji: "💡", size: 10, left: 48, top: 22 },
   { key: "bottle", emoji: "🧴", size: 8, left: 62, top: 22 },
   { key: "book", emoji: "📖", size: 10, left: 52, top: 68 },
@@ -28,10 +39,9 @@ const ITEMS: DeskItem[] = [
  * The user's desk seen from above (design/desk 1.png): floor shadow, table, items on the table top.
  * Fills the space it gets (flex-1) and scales the scene to fit both its width and height, so the page never scrolls.
  */
-export function DeskScene() {
+export function DeskScene({ layout = {} }: { layout?: DeskLayout }) {
   return (
     <div
-      aria-hidden
       className="flex min-h-0 flex-1 items-center justify-center"
       style={{ containerType: "size" }}
     >
@@ -63,7 +73,7 @@ export function DeskScene() {
           className="absolute inset-x-0 top-0 h-auto w-full"
         />
 
-        {/* Items are positioned inside the table top. */}
+        {/* Items are positioned inside the table top (the only interactive part of the scene). */}
         <div
           className="absolute inset-x-0 top-0"
           style={{ height: pct(TABLE.topH, SHADOW_BOTTOM) }}
@@ -71,6 +81,20 @@ export function DeskScene() {
           {ITEMS.map((item) => {
             // `transform`, not Tailwind's translate: reduced motion resets `translate` globally (globals.css).
             const place = { left: `${item.left}%`, top: `${item.top}%`, transform: "translate(-50%, -50%)" };
+            if ("src" in item && item.movable) {
+              return (
+                <MovableDeskItem
+                  key={item.key}
+                  item={item.movable.key}
+                  label={item.movable.label}
+                  src={item.src}
+                  w={item.w}
+                  h={item.h}
+                  width={item.width}
+                  initial={layout[item.movable.key] ?? { left: item.left, top: item.top }}
+                />
+              );
+            }
             return "src" in item ? (
               <Image
                 key={item.key}
@@ -85,6 +109,7 @@ export function DeskScene() {
             ) : (
               <span
                 key={item.key}
+                aria-hidden
                 className="absolute leading-none drop-shadow-md"
                 style={{ ...place, fontSize: `${item.size}cqw` }}
               >

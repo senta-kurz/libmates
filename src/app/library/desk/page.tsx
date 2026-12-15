@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getUserId } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { minutesBetween } from "@/lib/dates";
+import { parseDeskLayout } from "@/lib/desk";
 import { getFriendsOverview } from "@/lib/friends";
 import { endStaleSessions, getOpenSession } from "@/lib/sessions";
 import { AppHeader } from "@/components/app-header";
@@ -24,7 +25,7 @@ async function DeskContent() {
   await endStaleSessions();
   const [open, user, overview] = await Promise.all([
     getOpenSession(userId),
-    db.user.findUnique({ where: { id: userId }, select: { coins: true, displayName: true, avatar: true } }),
+    db.user.findUnique({ where: { id: userId }, select: { coins: true, displayName: true, avatar: true, deskLayout: true } }),
     getFriendsOverview(userId),
   ]);
   if (!open?.seatId || !user) redirect("/library");
@@ -42,7 +43,7 @@ async function DeskContent() {
             <SessionTimer startedAt={open.startedAt.toISOString()} initialMinutes={minutesBetween(open.startedAt, new Date())} />
           </div>
 
-          <DeskScene />
+          <DeskScene layout={parseDeskLayout(user.deskLayout)} />
         </div>
 
         {/* Phones: a horizontal strip under the desk. Desktop: a column on the right that scrolls inside itself. */}
