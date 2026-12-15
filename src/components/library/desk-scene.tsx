@@ -30,7 +30,17 @@ const ITEMS: DeskItem[] = [
     top: 47,
     movable: { key: "laptop", label: "Laptop" },
   },
-  { key: "lamp", emoji: "💡", size: 10, left: 48, top: 22 },
+  {
+    key: "lamp",
+    src: "/desk/lamp.svg",
+    w: 136,
+    h: 129,
+    // Same scale as the laptop artwork (24% for 241 units).
+    width: 13.5,
+    left: 50,
+    top: 22,
+    movable: { key: "lamp", label: "Lamp" },
+  },
   { key: "bottle", emoji: "🧴", size: 8, left: 62, top: 22 },
   { key: "book", emoji: "📖", size: 10, left: 52, top: 68 },
 ];

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Desk items the user can move. Their saved positions live in users.desk_layout. */
-export const MOVABLE_DESK_ITEMS = ["laptop"] as const;
+export const MOVABLE_DESK_ITEMS = ["laptop", "lamp"] as const;
 export type MovableDeskItem = (typeof MOVABLE_DESK_ITEMS)[number];
 
 /** Item centre in % of the table top. */
