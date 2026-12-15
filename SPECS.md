@@ -219,7 +219,7 @@ This section describes entities, not exact Prisma types. The schema itself lives
 
 | # | Decision |
 |---|---|
-| Q1 | Use the mockups' **pixel font** and **light teal panels** everywhere. |
+| Q1 | Use the mockups' **pixel font** and **light teal panels** everywhere. (Nunito with dark panels was tried on 2026-12-16 and rejected: the pixel look is preferred.) |
 | Q2 | A streak day needs **25 minutes** of study. |
 | Q3 | A **ticket** is a one-time store discount (20 %). |
 | Q4 | The **coin balance** is shown on the profile card, in the room header and on the vending-machine display. |
