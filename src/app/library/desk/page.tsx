@@ -8,6 +8,7 @@ import { getFriendsOverview } from "@/lib/friends";
 import { endStaleSessions, getOpenSession } from "@/lib/sessions";
 import { AppHeader } from "@/components/app-header";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { DeskScene } from "@/components/library/desk-scene";
 import { Heartbeat } from "@/components/library/heartbeat";
 import { SessionTimer } from "@/components/library/session-timer";
 import { Avatar } from "@/components/social/avatar";
@@ -41,18 +42,7 @@ async function DeskContent() {
             <SessionTimer startedAt={open.startedAt.toISOString()} initialMinutes={minutesBetween(open.startedAt, new Date())} />
           </div>
 
-          <div aria-hidden className="relative mx-auto w-full max-w-4xl pb-24">
-            <div className="grid min-h-72 grid-cols-3 items-center justify-items-center rounded-3xl border-b-[14px] border-[#9c6436] bg-[radial-gradient(circle_at_45%_30%,#f7c27a,#e89a55_60%)] p-8 text-6xl shadow-2xl sm:text-7xl">
-              <span>💻</span>
-              <span className="flex flex-col items-center gap-6">
-                <span>💡</span>
-                <span>📖</span>
-              </span>
-              <span>🧴</span>
-            </div>
-            <div className="absolute bottom-0 left-[20%] h-24 w-32 rounded-t-2xl bg-[#b5743f] shadow-lg" />
-            <span className="absolute bottom-2 left-[45%] text-6xl">🎒</span>
-          </div>
+          <DeskScene />
         </div>
 
         <aside aria-label="Friends studying now" className="flex h-fit flex-col gap-4 rounded-2xl bg-panel p-4 shadow-lg">
@@ -81,7 +71,10 @@ async function DeskContent() {
 
 export default function DeskPage() {
   return (
-    <main id="main" className="flex flex-1 flex-col gap-6 bg-[#d9945a] p-4 sm:p-8">
+    <main
+      id="main"
+      className="flex flex-1 flex-col gap-6 bg-[repeating-linear-gradient(180deg,#eaa77a_0_86px,#dc9a6d_86px_90px)] p-4 sm:p-8"
+    >
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-panel/20" />}>
         <DeskContent />
       </Suspense>
