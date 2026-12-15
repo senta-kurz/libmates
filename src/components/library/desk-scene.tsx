@@ -10,7 +10,12 @@ const SHADOW_BOTTOM = 692;
 
 const pct = (value: number, total: number) => `${(value / total) * 100}%`;
 
-/** A movable item on the table top. `left`/`top` = default centre in % of the table top, `width` = % of the table width. */
+/**
+ * A movable item on the table top. `left`/`top` = default centre in % of the table top, `width` = % of the table width.
+ * Line thickness: an item drawn at table scale has `width` = w / 1231 * 100. If it is shown bigger, its SVG strokes
+ * were divided by that factor (see the comment at the top of the SVG) so its lines match the table. Changing
+ * `width` means rescaling the strokes again.
+ */
 type DeskItem = {
   key: MovableKey;
   label: string;
