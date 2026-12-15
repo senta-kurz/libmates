@@ -8,12 +8,20 @@ const SHADOW_BOTTOM = 692;
 
 const pct = (value: number, total: number) => `${(value / total) * 100}%`;
 
-/** Placeholder desk items until their artwork exists: [emoji, left %, top % of the table top, size in cqw]. */
-const ITEMS: [string, number, number, number][] = [
-  ["💻", 30, 48, 14],
-  ["💡", 48, 22, 10],
-  ["🧴", 62, 22, 8],
-  ["📖", 52, 68, 10],
+/**
+ * Things on the table top. `left`/`top` = item centre in % of the table top, `width` = % of the table width.
+ * Items without artwork yet are emoji placeholders (`size` in cqw).
+ */
+type DeskItem = { key: string; left: number; top: number } & (
+  | { src: string; w: number; h: number; width: number }
+  | { emoji: string; size: number }
+);
+
+const ITEMS: DeskItem[] = [
+  { key: "laptop", src: "/desk/laptop.svg", w: 241, h: 265, width: 19, left: 27, top: 47 },
+  { key: "lamp", emoji: "💡", size: 10, left: 48, top: 22 },
+  { key: "bottle", emoji: "🧴", size: 8, left: 62, top: 22 },
+  { key: "book", emoji: "📖", size: 10, left: 52, top: 68 },
 ];
 
 /**
@@ -60,21 +68,30 @@ export function DeskScene() {
           className="absolute inset-x-0 top-0"
           style={{ height: pct(TABLE.topH, SHADOW_BOTTOM) }}
         >
-          {ITEMS.map(([emoji, left, top, size]) => (
-            <span
-              key={emoji}
-              className="absolute leading-none drop-shadow-md"
-              // `transform`, not Tailwind's translate: reduced motion resets `translate` globally (globals.css).
-              style={{
-                left: `${left}%`,
-                top: `${top}%`,
-                fontSize: `${size}cqw`,
-                transform: "translate(-50%, -50%)",
-              }}
-            >
-              {emoji}
-            </span>
-          ))}
+          {ITEMS.map((item) => {
+            // `transform`, not Tailwind's translate: reduced motion resets `translate` globally (globals.css).
+            const place = { left: `${item.left}%`, top: `${item.top}%`, transform: "translate(-50%, -50%)" };
+            return "src" in item ? (
+              <Image
+                key={item.key}
+                src={item.src}
+                alt=""
+                width={item.w}
+                height={item.h}
+                preload
+                className="absolute h-auto drop-shadow-md"
+                style={{ ...place, width: `${item.width}%` }}
+              />
+            ) : (
+              <span
+                key={item.key}
+                className="absolute leading-none drop-shadow-md"
+                style={{ ...place, fontSize: `${item.size}cqw` }}
+              >
+                {item.emoji}
+              </span>
+            );
+          })}
         </div>
       </div>
     </div>
