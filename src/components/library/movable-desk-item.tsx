@@ -101,11 +101,17 @@ export function MovableDeskItem({ item, label, src, w, h, width, initial }: Prop
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onKeyDown={onKeyDown}
-      className={`absolute touch-none rounded-lg select-none focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-accent ${
-        dragging ? "z-10 cursor-grabbing drop-shadow-xl" : "cursor-grab drop-shadow-md"
+      // No CSS filter (e.g. drop-shadow) here: browsers leave smeared trails of it behind while the item moves.
+      className={`absolute touch-none rounded-lg select-none will-change-transform focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-accent ${
+        dragging ? "z-10 cursor-grabbing" : "cursor-grab"
       }`}
       // `transform`, not Tailwind's translate: reduced motion resets `translate` globally (globals.css).
-      style={{ left: `${pos.left}%`, top: `${pos.top}%`, width: `${width}%`, transform: "translate(-50%, -50%)" }}
+      style={{
+        left: `${pos.left}%`,
+        top: `${pos.top}%`,
+        width: `${width}%`,
+        transform: `translate(-50%, -50%)${dragging ? " scale(1.04)" : ""}`,
+      }}
     >
       <Image src={src} alt="" width={w} height={h} preload draggable={false} className="pointer-events-none h-auto w-full" />
     </button>
