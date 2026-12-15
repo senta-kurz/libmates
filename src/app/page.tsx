@@ -43,18 +43,21 @@ async function HomeContent() {
       <div className="flex flex-col gap-6">
         <Panel className="flex items-center gap-5">
           <Avatar name={user.displayName} src={user.avatar} size="lg" />
-          <div className="flex flex-col gap-2">
-            <h1 className="text-2xl">{user.displayName}</h1>
+          <div className="flex min-w-0 flex-col gap-2">
+            <h1 className="break-words text-2xl">{user.displayName}</h1>
             <div className="flex flex-wrap gap-2 text-sm">
               <span className="rounded-full bg-white px-3 py-1" title="Current streak">
-                🔥 {effectiveStreak(user.streak, user.timeZone)}
+                <span aria-hidden>🔥</span> {effectiveStreak(user.streak, user.timeZone)}
+                <span className="sr-only"> day streak</span>
               </span>
               <span className="rounded-full bg-white px-3 py-1" title="Coins">
-                <span className="text-coin">●</span> {user.coins}
+                <span aria-hidden className="text-coin">●</span> {user.coins}
+                <span className="sr-only"> coins</span>
               </span>
               {user.tickets > 0 && (
                 <span className="rounded-full bg-white px-3 py-1" title="Store discount tickets">
-                  <span className="text-ticket">▰</span> {user.tickets}
+                  <span aria-hidden className="text-ticket">▰</span> {user.tickets}
+                  <span className="sr-only"> discount tickets</span>
                 </span>
               )}
             </div>
@@ -100,9 +103,11 @@ async function HomeContent() {
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col gap-6 bg-gradient-to-b from-night-bg to-night-bg-2 p-4 sm:p-8">
+    <main id="main" className="flex flex-1 flex-col gap-6 bg-gradient-to-b from-night-bg to-night-bg-2 p-4 sm:p-8">
       <header className="flex items-center justify-between">
-        <p className="rounded-2xl bg-panel px-5 py-2 text-3xl shadow-lg">LibMates</p>
+        <p translate="no" className="rounded-2xl bg-panel px-5 py-2 text-3xl shadow-lg">
+          LibMates
+        </p>
         <SignOutButton />
       </header>
       <Suspense fallback={<Panel className="h-32 max-w-md animate-pulse" />}>

@@ -75,7 +75,7 @@ function Seat({ seat, meId, friendIds }: { seat: RoomSeat; meId: string; friendI
       <form action={takeSeat.bind(null, seat.id)}>
         <button
           aria-label={`Pick ${label}`}
-          className="flex size-20 flex-col items-center justify-center rounded-full bg-accent text-xs leading-tight shadow-lg transition hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="flex size-20 flex-col items-center justify-center rounded-full bg-accent text-sm leading-tight shadow-lg transition hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           PICK
           <br />
@@ -94,8 +94,10 @@ function Seat({ seat, meId, friendIds }: { seat: RoomSeat; meId: string; friendI
       <span className={`rounded-full ${ring}`}>
         <Avatar name={seat.occupant.displayName} src={seat.occupant.avatar} size="lg" />
       </span>
-      <span className="max-w-20 truncate rounded-full bg-panel px-2 text-xs shadow">
+      <span className="max-w-20 truncate rounded-full bg-panel px-2 text-sm shadow">
+        <span className="sr-only">{label}: </span>
         {isMe ? "You" : seat.occupant.displayName}
+        <span className="sr-only"> studying here</span>
       </span>
     </div>
   );

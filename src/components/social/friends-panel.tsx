@@ -19,14 +19,18 @@ export function FriendsPanel({ overview }: { overview: FriendsOverview }) {
           {incoming.map((r) => (
             <div key={r.id} className="flex items-center gap-3">
               <Avatar name={r.displayName} src={r.avatar} size="sm" />
-              <span className="flex-1 truncate">{r.displayName}</span>
+              <span className="min-w-0 flex-1 truncate">{r.displayName}</span>
               <form action={acceptFriendRequest.bind(null, r.id)}>
-                <button className="rounded-full bg-accent px-4 py-1.5 text-sm shadow transition hover:-translate-y-0.5">
+                <button
+                  aria-label={`Accept friend request from ${r.displayName}`}
+                  className="rounded-full bg-accent px-4 py-1.5 text-sm shadow transition hover:-translate-y-0.5">
                   Accept
                 </button>
               </form>
               <form action={dismissFriendRequest.bind(null, r.id)}>
-                <button className="rounded-full bg-panel-active px-4 py-1.5 text-sm transition hover:-translate-y-0.5">
+                <button
+                  aria-label={`Decline friend request from ${r.displayName}`}
+                  className="rounded-full bg-panel-active px-4 py-1.5 text-sm transition hover:-translate-y-0.5">
                   Decline
                 </button>
               </form>
@@ -41,18 +45,24 @@ export function FriendsPanel({ overview }: { overview: FriendsOverview }) {
         <ul className="flex flex-col gap-3">
           {friends.map((f) => {
             const studying = f.status.kind === "studying";
+            const statusText =
+              f.status.kind === "studying" ? `studying for ${formatStudyTime(f.status.minutes)}` : "offline";
             return (
               <li key={f.id} className="group flex items-center gap-3">
                 <Avatar name={f.displayName} src={f.avatar} dimmed={!studying} />
-                <span className={`flex-1 truncate text-lg ${studying ? "" : "text-muted"}`}>{f.displayName}</span>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className={`truncate text-lg ${studying ? "" : "text-muted"}`}>{f.displayName}</span>
+                  <span className={`truncate text-sm sm:hidden ${studying ? "" : "text-muted"}`}>{statusText}</span>
+                </div>
                 <span className={`hidden whitespace-nowrap text-sm sm:inline ${studying ? "" : "text-muted"}`}>
-                  {f.status.kind === "studying" ? `studying for ${formatStudyTime(f.status.minutes)}` : "offline"}
+                  {statusText}
                 </span>
                 <span
-                  className={`min-w-24 shrink-0 whitespace-nowrap text-right ${studying ? "" : "text-muted grayscale"}`}
+                  className={`min-w-24 shrink-0 whitespace-nowrap text-right tabular-nums ${studying ? "" : "text-muted grayscale"}`}
                   title={`${f.streak} day streak`}
                 >
-                  🔥 {f.streak} {f.streak === 1 ? "day" : "days"}
+                  <span aria-hidden>🔥</span> {f.streak} {f.streak === 1 ? "day" : "days"}
+                  <span className="sr-only"> streak</span>
                 </span>
                 <RemoveFriendButton friendId={f.id} name={f.displayName} />
               </li>
@@ -67,9 +77,11 @@ export function FriendsPanel({ overview }: { overview: FriendsOverview }) {
           {outgoing.map((r) => (
             <div key={r.id} className="flex items-center gap-3 text-muted">
               <Avatar name={r.displayName} src={r.avatar} size="sm" dimmed />
-              <span className="flex-1 truncate">{r.displayName}</span>
+              <span className="min-w-0 flex-1 truncate">{r.displayName}</span>
               <form action={dismissFriendRequest.bind(null, r.id)}>
-                <button className="text-sm underline hover:text-ticket">Cancel</button>
+                <button aria-label={`Cancel friend request to ${r.displayName}`} className="text-sm underline hover:text-ticket">
+                  Cancel
+                </button>
               </form>
             </div>
           ))}

@@ -10,6 +10,7 @@ import { leaveSeat } from "@/app/actions/sessions";
 import { AppHeader } from "@/components/app-header";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Heartbeat } from "@/components/library/heartbeat";
+import { ReplaceUrl } from "@/components/replace-url";
 import { Room } from "@/components/library/room";
 import { SessionTimer } from "@/components/library/session-timer";
 
@@ -44,6 +45,7 @@ async function LibraryContent({ searchParams }: { searchParams: PageProps<"/libr
   return (
     <>
       <AppHeader coins={user.coins} tab="library" seated={seated} />
+      <h1 className="sr-only">Library</h1>
 
       <div className="flex flex-wrap items-start gap-4">
         <SessionTimer
@@ -67,7 +69,7 @@ async function LibraryContent({ searchParams }: { searchParams: PageProps<"/libr
             <p>
               Pick a free seat to start studying.
               <br />
-              <span className="text-sm text-muted">{freeSeats} seats free</span>
+              <span className="text-sm text-muted">{freeSeats} {freeSeats === 1 ? "seat" : "seats"} free</span>
             </p>
           )}
         </div>
@@ -78,6 +80,8 @@ async function LibraryContent({ searchParams }: { searchParams: PageProps<"/libr
           Seat just taken. Pick another one!
         </p>
       )}
+      {/* Drop ?error=… so the next refresh doesn't show the alert again. */}
+      {error && <ReplaceUrl href="/library" />}
 
       <Room seats={seats} meId={userId} friendIds={friendIds} />
 
@@ -89,7 +93,7 @@ async function LibraryContent({ searchParams }: { searchParams: PageProps<"/libr
 
 export default function LibraryPage({ searchParams }: PageProps<"/library">) {
   return (
-    <main className="flex flex-1 flex-col gap-6 bg-gradient-to-b from-night-bg to-night-bg-2 p-4 sm:p-8">
+    <main id="main" className="flex flex-1 flex-col gap-6 bg-gradient-to-b from-night-bg to-night-bg-2 p-4 sm:p-8">
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-panel/20" />}>
         <LibraryContent searchParams={searchParams} />
       </Suspense>

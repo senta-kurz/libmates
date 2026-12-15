@@ -38,7 +38,7 @@ export function LoginForm() {
     <Panel>
       <h1 className="text-2xl">Welcome back</h1>
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
-        <Field label="Email" name="email" type="email" autoComplete="email" required />
+        <Field label="Email" name="email" type="email" autoComplete="email" spellCheck={false} required />
         <Field label="Password" name="password" type="password" autoComplete="current-password" required />
         <FormError>{error}</FormError>
         <Button type="submit" disabled={pending}>

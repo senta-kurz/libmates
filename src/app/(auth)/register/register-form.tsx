@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
@@ -14,6 +14,7 @@ export function RegisterForm() {
   });
   const [password, setPassword] = useState("");
   const [signInError, setSignInError] = useState<string>();
+  const formRef = useRef<HTMLFormElement>(null);
 
   // Add the browser's time zone (used for streak days) on submit.
   const submit = (formData: FormData) => {
@@ -34,14 +35,20 @@ export function RegisterForm() {
     });
   }, [state, password, router]);
 
+  // Validation failed -> move focus to the first invalid field.
+  useEffect(() => {
+    if (state.status !== "error") return;
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [state]);
+
   const errors = state.status === "error" ? state.fieldErrors : undefined;
 
   return (
     <Panel>
       <h1 className="text-2xl">Create your account</h1>
-      <form action={submit} className="mt-6 flex flex-col gap-4" noValidate>
-        <Field label="Display name" name="displayName" autoComplete="username" required errors={errors?.displayName} hint="This is what your friends see." />
-        <Field label="Email" name="email" type="email" autoComplete="email" required errors={errors?.email} />
+      <form ref={formRef} action={submit} className="mt-6 flex flex-col gap-4" noValidate>
+        <Field label="Display name" name="displayName" autoComplete="username" spellCheck={false} autoCapitalize="none" required errors={errors?.displayName} hint="This is what your friends see." />
+        <Field label="Email" name="email" type="email" autoComplete="email" spellCheck={false} required errors={errors?.email} />
         <Field
           label="Password"
           name="password"
@@ -56,14 +63,24 @@ export function RegisterForm() {
         <Field label="Date of birth" name="dateOfBirth" type="date" required errors={errors?.dateOfBirth} hint="LibMates is for people aged 16 and over." />
 
         <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" name="consent" className="mt-1 size-4 accent-accent" />
+          <input
+            type="checkbox"
+            name="consent"
+            aria-invalid={errors?.consent ? true : undefined}
+            aria-describedby={errors?.consent ? "consent-error" : undefined}
+            className="mt-1 size-4 accent-accent"
+          />
           <span>
             I accept the{" "}
             <Link href="/privacy" className="underline" target="_blank">privacy policy</Link> and the{" "}
             <Link href="/terms" className="underline" target="_blank">terms</Link>.
           </span>
         </label>
-        {errors?.consent && <span className="-mt-2 text-sm text-ticket">{errors.consent[0]}</span>}
+        {errors?.consent && (
+          <span id="consent-error" className="-mt-2 text-sm text-ticket">
+            {errors.consent[0]}
+          </span>
+        )}
 
         <FormError>{state.status === "error" ? state.message : signInError}</FormError>
 

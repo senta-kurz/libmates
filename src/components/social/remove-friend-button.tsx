@@ -16,7 +16,7 @@ export function RemoveFriendButton({ friendId, name }: { friendId: string; name:
         if (!window.confirm(`Remove ${name} from your friends?`)) return;
         startTransition(() => removeFriend(friendId));
       }}
-      className="rounded-full px-2 text-muted opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 hover:text-ticket disabled:opacity-50"
+      className="rounded-full px-2 text-muted transition hover:text-ticket disabled:opacity-50 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100"
     >
       ✕
     </button>

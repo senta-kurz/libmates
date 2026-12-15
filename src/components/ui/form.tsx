@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 /** Floating light-teal panel used across the app (see CLAUDE.md design rules). */
 export function Panel({ className = "", ...props }: ComponentProps<"div">) {
-  return <div className={`rounded-2xl bg-panel p-6 shadow-lg sm:p-8 ${className}`} {...props} />;
+  return <div className={`rounded-2xl bg-panel p-6 shadow-lg [color-scheme:light] sm:p-8 ${className}`} {...props} />;
 }
 
 export function Button({ className = "", ...props }: ComponentProps<"button">) {
@@ -30,7 +30,7 @@ export function Field({ label, name, errors, hint, className = "", ...props }: F
         name={name}
         aria-invalid={errors?.length ? true : undefined}
         aria-describedby={errorId}
-        className={`rounded-xl border-2 border-panel-active bg-white px-4 py-2.5 outline-none focus:border-accent ${className}`}
+        className={`rounded-xl border-2 border-panel-active bg-white px-4 py-2.5 outline-none focus-visible:border-accent focus-visible:ring-4 focus-visible:ring-accent/30 ${className}`}
         {...props}
       />
       {hint && !errors?.length && <span className="text-sm text-muted">{hint}</span>}

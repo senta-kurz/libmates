@@ -34,6 +34,7 @@ async function DeskContent() {
   return (
     <>
       <AppHeader coins={user.coins} tab="desk" seated />
+      <h1 className="sr-only">My desk</h1>
 
       <div className="grid flex-1 gap-6 lg:grid-cols-[1fr_10rem]">
         <div className="flex flex-col gap-6">
@@ -86,7 +87,7 @@ async function DeskContent() {
 
 export default function DeskPage() {
   return (
-    <main className="flex flex-1 flex-col gap-6 bg-[#d9945a] p-4 sm:p-8">
+    <main id="main" className="flex flex-1 flex-col gap-6 bg-[#d9945a] p-4 sm:p-8">
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-panel/20" />}>
         <DeskContent />
       </Suspense>

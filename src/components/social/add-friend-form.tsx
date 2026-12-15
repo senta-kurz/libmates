@@ -22,16 +22,18 @@ export function AddFriendForm() {
         <input
           id="add-friend"
           name="displayName"
-          placeholder="Add a friend by name"
+          placeholder="Add a friend, e.g. mia_92…"
           autoComplete="off"
-          className="min-w-0 flex-1 rounded-full border-2 border-panel-active bg-white px-4 py-2 outline-none focus:border-accent"
+          spellCheck={false}
+          autoCapitalize="none"
+          className="min-w-0 flex-1 rounded-full border-2 border-panel-active bg-white px-4 py-2 outline-none focus-visible:border-accent focus-visible:ring-4 focus-visible:ring-accent/30"
         />
         <button
           type="submit"
           disabled={pending}
           className="rounded-full bg-accent px-5 py-2 shadow-md transition hover:-translate-y-0.5 disabled:opacity-60"
         >
-          {pending ? "…" : "Add"}
+          {pending ? "Adding…" : "Add"}
         </button>
       </div>
       {state.status !== "idle" && (

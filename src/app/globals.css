@@ -20,9 +20,28 @@
   --color-day-bg-2: #f5f0e8;
 }
 
+html {
+  /* Dark page; panels switch back to light (see Panel in components/ui/form.tsx). */
+  color-scheme: dark;
+}
+
 body {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgb(247 146 58 / 0.25);
   background: var(--color-night-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 16px;
+}
+
+/* Reduced motion: no hover lifts, no pulsing, no transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    translate: none !important;
+    animation: none !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }
