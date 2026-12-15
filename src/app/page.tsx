@@ -15,11 +15,12 @@ import { FriendsPanel } from "@/components/social/friends-panel";
 
 // Home (SPECS.md §4.1, design/Home.png).
 
-async function HomeContent() {
+async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const userId = await getUserId();
   if (!userId) redirect("/login");
 
-  const [user, overview, open] = await Promise.all([
+  const [{ from }, user, overview, open] = await Promise.all([
+    searchParams,
     db.user.findUnique({
       where: { id: userId },
       select: {
@@ -37,6 +38,15 @@ async function HomeContent() {
   if (!user) redirect("/login");
 
   const studyingFriends = overview.friends.filter((f) => f.status.kind === "studying");
+
+  // Study-room button: go back where the profile button was clicked (?from=desk|library).
+  const seated = Boolean(open?.seatId);
+  const roomLink =
+    from === "library"
+      ? { href: "/library", label: "BACK TO STUDY ROOM" }
+      : seated
+        ? { href: "/library/desk", label: "BACK TO DESK" }
+        : { href: "/library", label: "JOIN STUDY ROOM" };
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -69,10 +79,10 @@ async function HomeContent() {
       <div className="flex flex-col gap-6">
         <Panel className="flex min-h-56 flex-col items-center justify-center gap-5 bg-[repeating-linear-gradient(90deg,#e9c08f_0_46px,#e2b582_46px_48px)] text-center">
           <Link
-            href={open?.seatId ? "/library/desk" : "/library"}
+            href={roomLink.href}
             className="rounded-2xl bg-panel px-8 py-5 text-2xl shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
           >
-            {open?.seatId ? "BACK TO MY DESK" : "JOIN STUDY ROOM"}
+            {roomLink.label}
             <span aria-hidden className="block">→</span>
           </Link>
           {studyingFriends.length > 0 && (
@@ -101,7 +111,7 @@ async function HomeContent() {
   );
 }
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main id="main" className="flex flex-1 flex-col gap-6 bg-gradient-to-b from-night-bg to-night-bg-2 p-4 sm:p-8">
       <header className="flex items-center justify-between">
@@ -111,7 +121,7 @@ export default function Home() {
         <SignOutButton />
       </header>
       <Suspense fallback={<Panel className="h-32 max-w-md animate-pulse" />}>
-        <HomeContent />
+        <HomeContent searchParams={searchParams} />
       </Suspense>
     </main>
   );

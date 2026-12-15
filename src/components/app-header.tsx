@@ -19,7 +19,7 @@ export function AppHeader({ user, tab, seated = false }: AppHeaderProps) {
           LibMates
         </p>
         <Link
-          href="/"
+          href={tab ? `/?from=${tab}` : "/"}
           className="flex items-center gap-2 rounded-full bg-panel py-1.5 pr-5 pl-1.5 shadow-lg transition hover:-translate-y-0.5 hover:bg-panel-active"
         >
           <Avatar name={user.displayName} src={user.avatar} size="sm" />
