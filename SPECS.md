@@ -194,7 +194,7 @@ This section describes entities, not exact Prisma types. The schema itself lives
 
 - **Platforms:** current Chrome, Firefox, Safari and Edge on laptops and tablets. Phones must be usable but aren't the main target.
 - **Responsiveness of live data:** presence, chat and quest progress update within about 5 seconds (polling first, Supabase Realtime later).
-- **Visual style:** rounded font (Nunito) and dark floating panels; dark mode is the default (details in CLAUDE.md). The mockups' pixel font and light panels are not used. A light mode (P1) will restyle the panels too.
+- **Visual style:** pixel font and light-teal floating panels, as in the mockups (details in CLAUDE.md). Panels look the same in day and night mode; only the room art and background change.
 - **Accessibility:** all actions can be done with the keyboard, text contrast meets WCAG AA on UI panels, and the isometric art has text alternatives such as a list of seats.
 - **Language:** the UI is in English for the MVP. Texts should be easy to translate later.
 
@@ -219,7 +219,7 @@ This section describes entities, not exact Prisma types. The schema itself lives
 
 | # | Decision |
 |---|---|
-| Q1 | Rounded font **Nunito** and a **dark-mode default** for the whole UI (the user's style guide). This replaces the earlier choice of the mockups' pixel font and light teal panels. |
+| Q1 | Use the mockups' **pixel font** and **light teal panels** everywhere. |
 | Q2 | A streak day needs **25 minutes** of study. |
 | Q3 | A **ticket** is a one-time store discount (20 %). |
 | Q4 | The **coin balance** is shown on the profile card, in the room header and on the vending-machine display. |

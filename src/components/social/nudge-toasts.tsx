@@ -70,7 +70,7 @@ function Toast({ nudge, onDismiss }: { nudge: Nudge; onDismiss: (id: string) => 
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="pointer-events-auto flex animate-toast-in flex-col gap-3 rounded-2xl bg-panel p-4 shadow-xl ring-1 ring-white/10"
+      className="pointer-events-auto flex animate-toast-in flex-col gap-3 rounded-2xl bg-panel p-4 shadow-xl [color-scheme:light]"
     >
       <div className="flex items-center gap-3">
         <Avatar name={friend.displayName} src={friend.avatar} size="sm" />
@@ -90,7 +90,7 @@ function Toast({ nudge, onDismiss }: { nudge: Nudge; onDismiss: (id: string) => 
         <Link
           href="/library"
           onClick={() => onDismiss(nudge.id)}
-          className="rounded-full bg-accent px-4 py-1.5 font-bold text-on-accent shadow transition hover:-translate-y-0.5"
+          className="rounded-full bg-accent px-4 py-1.5 shadow transition hover:-translate-y-0.5"
         >
           Join
         </Link>

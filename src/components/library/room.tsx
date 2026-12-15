@@ -30,7 +30,7 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
 
         <section
           aria-label="Lounge"
-          className="flex flex-col items-center justify-center gap-3 rounded-2xl border-4 border-dashed border-[#9c6436]/40 bg-teal/15 p-6 text-center"
+          className="flex flex-col items-center justify-center gap-3 rounded-2xl border-4 border-dashed border-[#9c6436]/40 bg-[#4ecdc4]/15 p-6 text-center"
         >
           <span aria-hidden className="text-5xl">🛋️</span>
           <p className="rounded-2xl bg-panel px-4 py-2 text-sm shadow">Community room · opens in week 3</p>
@@ -75,7 +75,7 @@ function Seat({ seat, meId, friendIds }: { seat: RoomSeat; meId: string; friendI
       <form action={takeSeat.bind(null, seat.id)}>
         <button
           aria-label={`Pick ${label}`}
-          className="flex size-20 flex-col items-center justify-center rounded-full bg-accent text-sm leading-tight font-bold text-on-accent shadow-lg transition hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="flex size-20 flex-col items-center justify-center rounded-full bg-accent text-sm leading-tight shadow-lg transition hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           PICK
           <br />
@@ -87,7 +87,7 @@ function Seat({ seat, meId, friendIds }: { seat: RoomSeat; meId: string; friendI
 
   const isMe = seat.occupant.id === meId;
   const isFriend = friendIds.has(seat.occupant.id);
-  const ring = isMe ? "ring-4 ring-accent" : isFriend ? "ring-4 ring-teal" : "";
+  const ring = isMe ? "ring-4 ring-accent" : isFriend ? "ring-4 ring-[#4ecdc4]" : "";
 
   return (
     <div className="flex w-20 flex-col items-center gap-1" title={`${seat.occupant.displayName} is studying here`}>

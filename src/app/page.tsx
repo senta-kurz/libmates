@@ -58,16 +58,16 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
           <div className="flex min-w-0 flex-col gap-2">
             <h1 className="break-words text-2xl">{user.displayName}</h1>
             <div className="flex flex-wrap gap-2 text-sm">
-              <span className="rounded-full bg-panel-active px-3 py-1" title="Current streak">
+              <span className="rounded-full bg-white px-3 py-1" title="Current streak">
                 <span aria-hidden>🔥</span> {effectiveStreak(user.streak, user.timeZone)}
                 <span className="sr-only"> day streak</span>
               </span>
-              <span className="rounded-full bg-panel-active px-3 py-1" title="Coins">
+              <span className="rounded-full bg-white px-3 py-1" title="Coins">
                 <span aria-hidden className="text-coin">●</span> {user.coins}
                 <span className="sr-only"> coins</span>
               </span>
               {user.tickets > 0 && (
-                <span className="rounded-full bg-panel-active px-3 py-1" title="Store discount tickets">
+                <span className="rounded-full bg-white px-3 py-1" title="Store discount tickets">
                   <span aria-hidden className="text-ticket">▰</span> {user.tickets}
                   <span className="sr-only"> discount tickets</span>
                 </span>

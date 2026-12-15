@@ -1,20 +1,17 @@
 @import "tailwindcss";
 
-/* Design tokens: see CLAUDE.md "Farbpalette". Dark mode is the default. */
+/* Design tokens: see CLAUDE.md "Farbpalette". Panels look the same in day and night mode. */
 @theme inline {
-  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-pixel), monospace;
 
-  --color-panel: #2d2b55;
-  --color-panel-active: #3b3970;
-  --color-field: #1a1b2e; /* input backgrounds */
-  --color-timer: #1f4744;
-  --color-accent: #f4a261;
-  --color-on-accent: #1a1b2e; /* text on accent buttons */
-  --color-teal: #4ecdc4;
-  --color-coin: #e9c46a;
-  --color-ticket: #ff6b66;
-  --color-ink: #f0edee;
-  --color-muted: #aeaccb;
+  --color-panel: #e0f4f5;
+  --color-panel-active: #cdebed;
+  --color-timer: #d4edc9;
+  --color-accent: #f7923a;
+  --color-coin: #f5b83d;
+  --color-ticket: #e53935;
+  --color-ink: #1f2a30;
+  --color-muted: #9aa5aa;
 
   /* Room art / page background */
   --color-night-bg: #1a1b2e;
@@ -43,12 +40,6 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 16px;
-}
-
-h1,
-h2,
-h3 {
-  font-weight: 800;
 }
 
 /* Reduced motion: no hover lifts, no pulsing, no transitions. */

@@ -59,7 +59,7 @@ async function DeskContent() {
               <div key={f.id} className="flex w-16 shrink-0 flex-col items-center gap-1 lg:w-auto">
                 <span className="relative">
                   <Avatar name={f.displayName} src={f.avatar} />
-                  <span className="absolute right-0 bottom-0 size-3 rounded-full bg-teal ring-2 ring-panel" />
+                  <span className="absolute right-0 bottom-0 size-3 rounded-full bg-[#4ecdc4] ring-2 ring-panel" />
                 </span>
                 <span className="max-w-full truncate text-sm">{f.displayName}</span>
               </div>
