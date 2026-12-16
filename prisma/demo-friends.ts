@@ -14,20 +14,30 @@ import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL }) });
+const db = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL }),
+});
 
 const DEMO_DOMAIN = "@demo.libmates.invalid";
 const DEMO = [
   { name: "Mia", streak: 12, studyingMinutes: 65, seat: "study-02" },
   { name: "Tom", streak: 15, studyingMinutes: 55, seat: "study-05" },
   { name: "Manuel", streak: 14, studyingMinutes: 95, seat: "study-07" },
-  { name: "Emilia", streak: 9, studyingMinutes: 2, seat: "study-12", nudge: true },
+  {
+    name: "Emilia",
+    streak: 9,
+    studyingMinutes: 2,
+    seat: "study-08",
+    nudge: true,
+  },
   { name: "Thomas", streak: 7, studyingMinutes: null, seat: null },
   { name: "Lia", streak: 6, studyingMinutes: null, seat: null },
 ];
 
 async function remove() {
-  const { count } = await db.user.deleteMany({ where: { email: { endsWith: DEMO_DOMAIN } } });
+  const { count } = await db.user.deleteMany({
+    where: { email: { endsWith: DEMO_DOMAIN } },
+  });
   console.log(`Removed ${count} demo users.`);
 }
 
@@ -36,7 +46,10 @@ async function add(displayName: string) {
     where: { displayName: { equals: displayName, mode: "insensitive" } },
     select: { id: true, displayName: true, nudgesMuted: true },
   });
-  if (!me) throw new Error(`No user with display name "${displayName}". Register first, then run this again.`);
+  if (!me)
+    throw new Error(
+      `No user with display name "${displayName}". Register first, then run this again.`,
+    );
 
   const now = Date.now();
   for (const demo of DEMO) {
@@ -54,18 +67,33 @@ async function add(displayName: string) {
     });
 
     // Last study day = today, so the streak counts as current.
-    const today = new Date(`${new Date(now).toISOString().slice(0, 10)}T00:00:00Z`);
+    const today = new Date(
+      `${new Date(now).toISOString().slice(0, 10)}T00:00:00Z`,
+    );
     await db.streak.upsert({
       where: { userId: user.id },
       update: { currentStreak: demo.streak, lastStudyDate: today },
-      create: { userId: user.id, currentStreak: demo.streak, longestStreak: demo.streak, lastStudyDate: today },
+      create: {
+        userId: user.id,
+        currentStreak: demo.streak,
+        longestStreak: demo.streak,
+        lastStudyDate: today,
+      },
     });
 
-    await db.studySession.deleteMany({ where: { userId: user.id, endedAt: null } });
-    await db.seat.updateMany({ where: { occupiedBy: user.id }, data: { occupiedBy: null } });
+    await db.studySession.deleteMany({
+      where: { userId: user.id, endedAt: null },
+    });
+    await db.seat.updateMany({
+      where: { occupiedBy: user.id },
+      data: { occupiedBy: null },
+    });
     if (demo.studyingMinutes !== null) {
       // Sit down only if the seat is free (a real user may be there).
-      const { count } = await db.seat.updateMany({ where: { id: demo.seat!, occupiedBy: null }, data: { occupiedBy: user.id } });
+      const { count } = await db.seat.updateMany({
+        where: { id: demo.seat!, occupiedBy: null },
+        data: { occupiedBy: user.id },
+      });
       await db.studySession.create({
         data: {
           userId: user.id,
@@ -85,15 +113,31 @@ async function add(displayName: string) {
     // Demo nudge: respects your mutes, but skips the 2-hour limit so every run can show one.
     if ("nudge" in demo && !me.nudgesMuted && !friendship.friendMuted) {
       await db.notification.create({
-        data: { userId: me.id, actorId: user.id, type: "friend_started", message: `${demo.name} just started studying 📚` },
+        data: {
+          userId: me.id,
+          actorId: user.id,
+          type: "friend_started",
+          message: `${demo.name} just started studying 📚`,
+        },
       });
     }
   }
-  console.log(`${DEMO.length} demo friends ready for ${me.displayName}. Studying status lasts 5 minutes; rerun to refresh.`);
+  console.log(
+    `${DEMO.length} demo friends ready for ${me.displayName}. Studying status lasts 5 minutes; rerun to refresh.`,
+  );
 }
 
 const arg = process.argv[2];
-(arg === "--remove" ? remove() : arg ? add(arg) : Promise.reject(new Error("Usage: npm run db:demo-friends -- <display name> | --remove")))
+(arg === "--remove"
+  ? remove()
+  : arg
+    ? add(arg)
+    : Promise.reject(
+        new Error(
+          "Usage: npm run db:demo-friends -- <display name> | --remove",
+        ),
+      )
+)
   .catch((e) => {
     console.error(e instanceof Error ? e.message : e);
     process.exitCode = 1;

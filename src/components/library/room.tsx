@@ -29,12 +29,19 @@ const toPct = (p: { x: number; y: number }) => ({
 });
 
 /**
- * One single-person table per seat, in a 4 × 3 grid (rows along b). Seat → table index y * 4 + x, matching the
- * seeded seats study-01 … study-12.
+ * One single-person table per seat, in staggered rows of 3, 2 and 3. Seat → table index y * 4 + x, matching the
+ * seeded seats study-01 … study-08 (study-09 … 12 are retired).
  */
-const TABLE_A = [1.0, 2.15, 3.3, 4.45];
-const TABLE_B = [0.95, 2.08, 3.2];
-const TABLES = TABLE_B.flatMap((b) => TABLE_A.map((a) => ({ a, b })));
+const TABLES = [
+  { a: 1.2, b: 1.05 },
+  { a: 2.7, b: 1.05 },
+  { a: 4.2, b: 1.05 },
+  { a: 1.95, b: 2.2 },
+  { a: 3.45, b: 2.2 },
+  { a: 1.2, b: 3.3 },
+  { a: 2.7, b: 3.3 },
+  { a: 4.2, b: 3.3 },
+];
 /**
  * public/library/table-<md5 prefix>.svg: 223×195 units in the room's isometry, shown at 1× (line width 2 like the
  * room). ANCHOR = centre of its footprint between the two legs.

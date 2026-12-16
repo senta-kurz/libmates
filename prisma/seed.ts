@@ -9,9 +9,9 @@ const db = new PrismaClient({
 const DAY = 24 * 60 * 60 * 1000;
 
 async function main() {
-  // Seats: 12 study desks + 4 lounge spots. Coordinates are placeholders until the room layout exists.
+  // Seats: 8 study desks (x/y map to a table in src/components/library/room.tsx) + 4 lounge spots.
   const seats = [
-    ...Array.from({ length: 12 }, (_, i) => ({
+    ...Array.from({ length: 8 }, (_, i) => ({
       id: `study-${String(i + 1).padStart(2, "0")}`,
       zone: "study",
       x: i % 4,
@@ -29,13 +29,37 @@ async function main() {
   }
 
   const items = [
-    { id: "item-streak-repair", name: "Streak Repair", type: "streak_repair", priceCoins: 50 },
-    { id: "item-desk-plant", name: "Desk Plant", type: "desk_decoration", priceCoins: 20 },
-    { id: "item-desk-lamp-gold", name: "Golden Lamp", type: "desk_decoration", priceCoins: 40 },
-    { id: "item-theme-night", name: "Night Library", type: "room_theme", priceCoins: 100 },
+    {
+      id: "item-streak-repair",
+      name: "Streak Repair",
+      type: "streak_repair",
+      priceCoins: 50,
+    },
+    {
+      id: "item-desk-plant",
+      name: "Desk Plant",
+      type: "desk_decoration",
+      priceCoins: 20,
+    },
+    {
+      id: "item-desk-lamp-gold",
+      name: "Golden Lamp",
+      type: "desk_decoration",
+      priceCoins: 40,
+    },
+    {
+      id: "item-theme-night",
+      name: "Night Library",
+      type: "room_theme",
+      priceCoins: 100,
+    },
   ] as const;
   for (const item of items) {
-    await db.storeItem.upsert({ where: { id: item.id }, update: {}, create: item });
+    await db.storeItem.upsert({
+      where: { id: item.id },
+      update: {},
+      create: item,
+    });
   }
 
   const challenges = [
@@ -74,7 +98,9 @@ async function main() {
     await db.challenge.upsert({ where: { id: c.id }, update: {}, create: c });
   }
 
-  console.log(`Seeded ${seats.length} seats, ${items.length} store items, ${challenges.length} quests.`);
+  console.log(
+    `Seeded ${seats.length} seats, ${items.length} store items, ${challenges.length} quests.`,
+  );
 }
 
 main()
