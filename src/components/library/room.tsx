@@ -32,8 +32,8 @@ const toPct = (p: { x: number; y: number }) => ({
  * One single-person table per seat, in a 4 × 3 grid (rows along b). Seat → table index y * 4 + x, matching the
  * seeded seats study-01 … study-12.
  */
-const TABLE_A = [0.9, 2.1, 3.3, 4.5];
-const TABLE_B = [0.8, 2.0, 3.2];
+const TABLE_A = [1.0, 2.15, 3.3, 4.45];
+const TABLE_B = [0.95, 2.08, 3.2];
 const TABLES = TABLE_B.flatMap((b) => TABLE_A.map((a) => ({ a, b })));
 /**
  * public/library/table-<md5 prefix>.svg: 223×195 units in the room's isometry, shown at 1× (line width 2 like the
@@ -46,6 +46,32 @@ const TABLE_ART = {
   scale: 1,
   anchor: { x: 100, y: 115.7 },
 };
+/**
+ * Bookshelves (public/library/shelf-<design>-<md5 prefix>.svg, 158×270 units, line width 2, shown at 1×) along the
+ * closed wall sections. Designs 22/23 run along b (left wall), 20/21 along a (back-right wall). `anchor` = centre of
+ * the shelf's footprint in its SVG. Placed by that floor point.
+ */
+const SHELF_ART = {
+  "20": { src: "/library/shelf-20-7ac12a9f.svg", anchor: { x: 79, y: 212.5 } },
+  "21": { src: "/library/shelf-21-8b8d6c03.svg", anchor: { x: 81, y: 212.5 } },
+  "22": {
+    src: "/library/shelf-22-599f1188.svg",
+    anchor: { x: 76.5, y: 212.5 },
+  },
+  "23": {
+    src: "/library/shelf-23-5819beb7.svg",
+    anchor: { x: 78.5, y: 212.5 },
+  },
+} as const;
+const SHELF_SIZE = { w: 158, h: 270 };
+const SHELVES: { art: keyof typeof SHELF_ART; a: number; b: number }[] = [
+  { art: "22", a: 0.17, b: 0.8 },
+  { art: "21", a: 0.8, b: 0.17 },
+  { art: "20", a: 1.5, b: 0.17 },
+  { art: "21", a: 4.55, b: 0.17 },
+  { art: "23", a: 0.17, b: 3.6 },
+];
+
 /** The seat sits behind its table's long side (smaller a), facing the viewer. */
 const SEAT_BACK = 0.42;
 /** Avatars sit at roughly table height above their floor point. */
@@ -66,6 +92,11 @@ type Drawable = { depth: number; key: string; node: ReactNode };
  */
 export function Room({ seats, meId, friendIds }: RoomProps) {
   const drawables: Drawable[] = [
+    ...SHELVES.map((s, i) => ({
+      depth: s.a + s.b,
+      key: `shelf-${i}`,
+      node: <Shelf key={`shelf-${i}`} {...s} />,
+    })),
     ...TABLES.map((t, i) => ({
       depth: t.a + t.b,
       key: `table-${i}`,
@@ -110,6 +141,27 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
         Community room · opens in week 3
       </p>
     </div>
+  );
+}
+
+function Shelf({ art, a, b }: (typeof SHELVES)[number]) {
+  const p = iso(a, b);
+  const { src, anchor } = SHELF_ART[art];
+  return (
+    <Image
+      src={src}
+      alt=""
+      width={SHELF_SIZE.w}
+      height={SHELF_SIZE.h}
+      draggable={false}
+      className="pointer-events-none absolute"
+      style={{
+        left: `${((p.x - anchor.x) / ROOM.w) * 100}%`,
+        top: `${((p.y - anchor.y) / ROOM.h) * 100}%`,
+        width: `${(SHELF_SIZE.w / ROOM.w) * 100}%`,
+        height: "auto",
+      }}
+    />
   );
 }
 
