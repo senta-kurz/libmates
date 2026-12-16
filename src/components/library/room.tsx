@@ -78,6 +78,17 @@ const SHELVES: { art: keyof typeof SHELF_ART; a: number; b: number }[] = [
   { art: "23", a: 0.17, b: 3.6 },
 ];
 
+/**
+ * Bean bags in the glass group room (public/library/beanbag-<design>-<md5 prefix>.svg, 67×65 units, shown at 1×).
+ * Placed on the part of its floor (a ∈ [2, 4], b ∈ [-2, 0]) that its front wall doesn't hide. Anchor = floor contact.
+ */
+const BEANBAG_SIZE = { w: 67, h: 65, anchor: { x: 33.5, y: 52 } };
+const BEANBAGS = [
+  { src: "/library/beanbag-26-b0ce3465.svg", a: 2.345, b: -1.045 },
+  { src: "/library/beanbag-25-8db4069c.svg", a: 2.553, b: -1.703 },
+  { src: "/library/beanbag-24-80fbad8c.svg", a: 2.862, b: -1.162 },
+];
+
 /** The seat sits behind its table's long side (smaller a), facing the viewer. */
 const SEAT_BACK = 0.42;
 /** Avatars sit at roughly table height above their floor point. */
@@ -98,6 +109,11 @@ type Drawable = { depth: number; key: string; node: ReactNode };
  */
 export function Room({ seats, meId, friendIds }: RoomProps) {
   const drawables: Drawable[] = [
+    ...BEANBAGS.map((bb, i) => ({
+      depth: bb.a + bb.b,
+      key: `beanbag-${i}`,
+      node: <BeanBag key={`beanbag-${i}`} {...bb} />,
+    })),
     ...SHELVES.map((s, i) => ({
       depth: s.a + s.b,
       key: `shelf-${i}`,
@@ -142,11 +158,36 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
 
       <p
         className="absolute rounded-2xl bg-panel px-3 py-1 text-sm whitespace-nowrap shadow"
-        style={{ ...toPct(iso(3, -1)), transform: "translate(-50%, -50%)" }}
+        // On the group room's back wall, clear of its floor.
+        style={{
+          ...toPct({ x: 1290, y: 140 }),
+          transform: "translate(-50%, -50%)",
+        }}
       >
         Community room · opens in week 3
       </p>
     </div>
+  );
+}
+
+function BeanBag({ src, a, b }: (typeof BEANBAGS)[number]) {
+  const p = iso(a, b);
+  const { w, h, anchor } = BEANBAG_SIZE;
+  return (
+    <Image
+      src={src}
+      alt=""
+      width={w}
+      height={h}
+      draggable={false}
+      className="pointer-events-none absolute"
+      style={{
+        left: `${((p.x - anchor.x) / ROOM.w) * 100}%`,
+        top: `${((p.y - anchor.y) / ROOM.h) * 100}%`,
+        width: `${(w / ROOM.w) * 100}%`,
+        height: "auto",
+      }}
+    />
   );
 }
 
