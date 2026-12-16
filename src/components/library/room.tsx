@@ -12,7 +12,7 @@ export type RoomSeat = {
 type RoomProps = { seats: RoomSeat[]; meId: string; friendIds: Set<string> };
 
 /** public/library/room.svg in SVG units. */
-export const ROOM = { w: 1523, h: 1140 };
+export const ROOM = { w: 1524, h: 1141 };
 
 /**
  * Isometric floor coordinates of room.svg: one floor tile is 150×100 units. `a` runs down-right, `b` down-left,
@@ -20,7 +20,7 @@ export const ROOM = { w: 1523, h: 1140 };
  * (top right) is a ∈ [2, 4], b ∈ [-2, 0].
  */
 function iso(a: number, b: number) {
-  return { x: 611.5 + 150 * a - 150 * b, y: 214.5 + 100 * a + 100 * b };
+  return { x: 611.5 + 150 * a - 150 * b, y: 215 + 100 * a + 100 * b };
 }
 const toPct = (p: { x: number; y: number }) => ({ left: `${(p.x / ROOM.w) * 100}%`, top: `${(p.y / ROOM.h) * 100}%` });
 
