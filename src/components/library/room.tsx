@@ -29,7 +29,7 @@ const toPct = (p: { x: number; y: number }) => ({
 });
 
 /**
- * One single-person table per seat, in staggered rows of 3, 2 and 3. Seat → table index y * 4 + x, matching the
+ * One single-person table per seat, in rows of 3, 2 and 3 (the front row leaves the corner to the counter). Seat → table index y * 4 + x, matching the
  * seeded seats study-01 … study-08 (study-09 … 12 are retired).
  */
 const TABLES = [
@@ -38,9 +38,9 @@ const TABLES = [
   { a: 4.2, b: 1.05 },
   { a: 1.95, b: 2.2 },
   { a: 3.45, b: 2.2 },
-  { a: 1.2, b: 3.3 },
-  { a: 2.7, b: 3.3 },
-  { a: 4.2, b: 3.3 },
+  { a: 0.9, b: 3.25 },
+  { a: 2.05, b: 3.25 },
+  { a: 3.2, b: 3.25 },
 ];
 /**
  * public/library/table-<md5 prefix>.svg: 223×195 units in the room's isometry, shown at 1× with its own line width. ANCHOR = centre of its footprint between the two legs.
@@ -77,6 +77,20 @@ const SHELVES: { art: keyof typeof SHELF_ART; a: number; b: number }[] = [
   { art: "21", a: 4.55, b: 0.17 },
   { art: "23", a: 0.17, b: 3.6 },
 ];
+
+/**
+ * The library counter (public/library/counter-<md5 prefix>.svg, 349×285 units, shown at 1×) in the room's front
+ * corner. L-shaped, about 1.1 × 1.1 tiles, open towards the back. Placed by its front floor corner (`anchor`);
+ * sorted by its centre, half a tile further back.
+ */
+const COUNTER = {
+  src: "/library/counter-8647658f.svg",
+  w: 349,
+  h: 285,
+  anchor: { x: 177.4, y: 283 },
+  a: 4.95,
+  b: 3.95,
+};
 
 /**
  * Bean bags in the glass group room (public/library/beanbag-<design>-<md5 prefix>.svg, 67×65 units, shown at 1×).
@@ -129,6 +143,11 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
       key: `beanbag-${i}`,
       node: <BeanBag key={`beanbag-${i}`} {...bb} />,
     })),
+    {
+      depth: COUNTER.a + COUNTER.b - 1.1,
+      key: "counter",
+      node: <Counter key="counter" />,
+    },
     ...SHELVES.map((s, i) => ({
       depth: s.a + s.b,
       key: `shelf-${i}`,
@@ -197,6 +216,27 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
         Community room · opens in week 3
       </p>
     </div>
+  );
+}
+
+function Counter() {
+  const p = iso(COUNTER.a, COUNTER.b);
+  const { w, h, anchor } = COUNTER;
+  return (
+    <Image
+      src={COUNTER.src}
+      alt=""
+      width={w}
+      height={h}
+      draggable={false}
+      className="pointer-events-none absolute"
+      style={{
+        left: `${((p.x - anchor.x) / ROOM.w) * 100}%`,
+        top: `${((p.y - anchor.y) / ROOM.h) * 100}%`,
+        width: `${(w / ROOM.w) * 100}%`,
+        height: "auto",
+      }}
+    />
   );
 }
 
