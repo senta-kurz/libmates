@@ -11,7 +11,7 @@ export type RoomSeat = {
 
 type RoomProps = { seats: RoomSeat[]; meId: string; friendIds: Set<string> };
 
-/** public/library/room.svg in SVG units. */
+/** public/library/room-<md5 prefix>.svg in SVG units. The file name carries a content hash so a new room drawing is never hidden by a cached old one: rename it when the art changes. */
 export const ROOM = { w: 1524, h: 1141 };
 
 /**
@@ -56,7 +56,7 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
   return (
     <div className="@container absolute inset-0">
       <Image
-        src="/library/room.svg"
+        src="/library/room-f6bf2e89.svg"
         alt=""
         width={ROOM.w}
         height={ROOM.h}
