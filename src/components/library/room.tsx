@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { takeSeat } from "@/app/actions/sessions";
 import { Avatar } from "@/components/social/avatar";
 
@@ -22,36 +23,64 @@ export const ROOM = { w: 1524, h: 1141 };
 function iso(a: number, b: number) {
   return { x: 611.5 + 150 * a - 150 * b, y: 215 + 100 * a + 100 * b };
 }
-const toPct = (p: { x: number; y: number }) => ({ left: `${(p.x / ROOM.w) * 100}%`, top: `${(p.y / ROOM.h) * 100}%` });
+const toPct = (p: { x: number; y: number }) => ({
+  left: `${(p.x / ROOM.w) * 100}%`,
+  top: `${(p.y / ROOM.h) * 100}%`,
+});
 
-/** Table centres (seat.y = table index). Seats x 0/1 sit behind the table, 2/3 in front of it. */
+/** Table centres on the floor (seat.y = table index). Seats x 0/1 sit behind the table (smaller a), 2/3 in front. */
 const TABLES = [
-  { a: 1.2, b: 1.2 },
-  { a: 3.8, b: 1.2 },
-  { a: 2.5, b: 3.2 },
+  { a: 1.3, b: 1.2 },
+  { a: 3.7, b: 1.2 },
+  { a: 2.5, b: 3.0 },
 ];
-const TABLE_HALF = { a: 0.8, b: 0.3 };
-const TABLE_HEIGHT = 45;
-const SEAT_OFFSET = { a: 0.4, b: 0.6 };
-/** Avatars sit a bit above their floor point. */
-const SIT_LIFT = 30;
+/**
+ * public/library/table-<md5 prefix>.svg: 223×195 units, drawn in the room's isometry with 1-unit lines. Shown at
+ * 2× so its lines match the room's 2-unit lines. ANCHOR = centre of its footprint between the two legs.
+ */
+const TABLE_ART = {
+  src: "/library/table-6d64c581.svg",
+  w: 223,
+  h: 195,
+  scale: 2,
+  anchor: { x: 100, y: 115.7 },
+};
+/** Seats along the table's long sides (which run along b). */
+const SEAT_OFFSET = { a: 0.62, b: 0.45 };
+/** Avatars sit at roughly table height above their floor point. */
+const SIT_LIFT = 75;
 
-function seatPoint(seat: RoomSeat) {
+function seatFloor(seat: RoomSeat) {
   const t = TABLES[seat.y];
   const side = seat.x < 2 ? -1 : 1;
   const along = seat.x % 2 === 0 ? -1 : 1;
-  const p = iso(t.a + along * SEAT_OFFSET.a, t.b + side * SEAT_OFFSET.b);
-  return { x: p.x, y: p.y - SIT_LIFT };
+  return { a: t.a + side * SEAT_OFFSET.a, b: t.b + along * SEAT_OFFSET.b };
 }
+
+type Drawable = { depth: number; key: string; node: ReactNode };
 
 /**
  * The library (design/library-night.jpg): room artwork with study tables and seats on its floor.
- * Tables are placeholders until their artwork exists. Seats behind a table are drawn before it, seats in front after.
+ * Tables and seats are drawn back to front (by a + b), so a table hides only what stands behind it.
  */
 export function Room({ seats, meId, friendIds }: RoomProps) {
-  const placed = seats.filter((s) => s.y >= 0 && s.y < TABLES.length);
-  const back = placed.filter((s) => s.x < 2);
-  const front = placed.filter((s) => s.x >= 2);
+  const drawables: Drawable[] = [
+    ...TABLES.map((t, i) => ({
+      depth: t.a + t.b,
+      key: `table-${i}`,
+      node: <Table key={`table-${i}`} a={t.a} b={t.b} />,
+    })),
+    ...seats
+      .filter((s) => s.y >= 0 && s.y < TABLES.length)
+      .map((s) => {
+        const f = seatFloor(s);
+        return {
+          depth: f.a + f.b,
+          key: s.id,
+          node: <Seat key={s.id} seat={s} meId={meId} friendIds={friendIds} />,
+        };
+      }),
+  ].sort((x, y) => x.depth - y.depth);
 
   return (
     <div className="@container absolute inset-0">
@@ -65,15 +94,7 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
         className="absolute inset-0 size-full"
       />
 
-      <SeatLayer seats={back} meId={meId} friendIds={friendIds} />
-
-      <svg aria-hidden viewBox={`0 0 ${ROOM.w} ${ROOM.h}`} className="pointer-events-none absolute inset-0 size-full">
-        {TABLES.map((t, i) => (
-          <PlaceholderTable key={i} a={t.a} b={t.b} />
-        ))}
-      </svg>
-
-      <SeatLayer seats={front} meId={meId} friendIds={friendIds} />
+      {drawables.map((d) => d.node)}
 
       <p
         className="absolute rounded-2xl bg-panel px-3 py-1 text-sm whitespace-nowrap shadow"
@@ -85,43 +106,52 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
   );
 }
 
-/** Simple isometric wooden table top (placeholder art). */
-function PlaceholderTable({ a, b }: { a: number; b: number }) {
-  const lift = (p: { x: number; y: number }, h: number) => `${p.x},${p.y - h}`;
-  const nw = iso(a - TABLE_HALF.a, b - TABLE_HALF.b);
-  const ne = iso(a + TABLE_HALF.a, b - TABLE_HALF.b);
-  const se = iso(a + TABLE_HALF.a, b + TABLE_HALF.b);
-  const sw = iso(a - TABLE_HALF.a, b + TABLE_HALF.b);
-  const top = TABLE_HEIGHT;
-  const slab = TABLE_HEIGHT - 14;
+function Table({ a, b }: { a: number; b: number }) {
+  const p = iso(a, b);
+  const { w, h, scale, anchor } = TABLE_ART;
   return (
-    <g stroke="black" strokeWidth={4} strokeLinejoin="round">
-      <polygon points={[nw, ne, se, sw].map((p) => lift(p, 0)).join(" ")} fill="black" fillOpacity={0.12} stroke="none" />
-      <polygon points={[...[sw, se].map((p) => lift(p, top)), ...[se, sw].map((p) => lift(p, slab))].join(" ")} fill="#9c6436" />
-      <polygon points={[...[se, ne].map((p) => lift(p, top)), ...[ne, se].map((p) => lift(p, slab))].join(" ")} fill="#b5743f" />
-      <polygon points={[nw, ne, se, sw].map((p) => lift(p, top)).join(" ")} fill="#d79a5e" />
-    </g>
+    <Image
+      src={TABLE_ART.src}
+      alt=""
+      width={w}
+      height={h}
+      draggable={false}
+      className="pointer-events-none absolute"
+      style={{
+        left: `${((p.x - anchor.x * scale) / ROOM.w) * 100}%`,
+        top: `${((p.y - anchor.y * scale) / ROOM.h) * 100}%`,
+        width: `${((w * scale) / ROOM.w) * 100}%`,
+        height: "auto",
+      }}
+    />
   );
 }
 
-function SeatLayer({ seats, meId, friendIds }: { seats: RoomSeat[]; meId: string; friendIds: Set<string> }) {
-  return (
-    <>
-      {seats.map((s) => (
-        <Seat key={s.id} seat={s} meId={meId} friendIds={friendIds} />
-      ))}
-    </>
-  );
-}
-
-function Seat({ seat, meId, friendIds }: { seat: RoomSeat; meId: string; friendIds: Set<string> }) {
+function Seat({
+  seat,
+  meId,
+  friendIds,
+}: {
+  seat: RoomSeat;
+  meId: string;
+  friendIds: Set<string>;
+}) {
   const label = `Seat ${seat.id.replace("study-", "")}`;
   // `transform`, not Tailwind's translate: reduced motion resets `translate` globally (globals.css).
-  const place = { ...toPct(seatPoint(seat)), width: "4.6%", transform: "translate(-50%, -50%)" };
+  const floor = iso(seatFloor(seat).a, seatFloor(seat).b);
+  const place = {
+    ...toPct({ x: floor.x, y: floor.y - SIT_LIFT }),
+    width: "4.6%",
+    transform: "translate(-50%, -50%)",
+  };
 
   if (!seat.occupant) {
     return (
-      <form action={takeSeat.bind(null, seat.id)} className="absolute aspect-square" style={place}>
+      <form
+        action={takeSeat.bind(null, seat.id)}
+        className="absolute aspect-square"
+        style={place}
+      >
         <button
           aria-label={`Pick ${label}`}
           title={`Pick ${label.toLowerCase()}`}
@@ -135,12 +165,24 @@ function Seat({ seat, meId, friendIds }: { seat: RoomSeat; meId: string; friendI
 
   const isMe = seat.occupant.id === meId;
   const isFriend = friendIds.has(seat.occupant.id);
-  const ring = isMe ? "ring-4 ring-accent" : isFriend ? "ring-4 ring-[#4ecdc4]" : "ring-2 ring-ink/40";
+  const ring = isMe
+    ? "ring-4 ring-accent"
+    : isFriend
+      ? "ring-4 ring-[#4ecdc4]"
+      : "ring-2 ring-ink/40";
 
   return (
-    <div className="absolute aspect-square" style={place} title={`${seat.occupant.displayName} is studying here`}>
+    <div
+      className="absolute aspect-square"
+      style={place}
+      title={`${seat.occupant.displayName} is studying here`}
+    >
       <span className={`block size-full rounded-full ${ring}`}>
-        <Avatar name={seat.occupant.displayName} src={seat.occupant.avatar} size="fill" />
+        <Avatar
+          name={seat.occupant.displayName}
+          src={seat.occupant.avatar}
+          size="fill"
+        />
       </span>
       <span
         className="absolute top-full left-1/2 mt-1 max-w-32 truncate rounded-full bg-panel px-2 text-sm whitespace-nowrap shadow"
