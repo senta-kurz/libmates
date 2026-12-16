@@ -29,7 +29,7 @@ const toPct = (p: { x: number; y: number }) => ({
 });
 
 /**
- * One single-person table per seat, in rows of 3, 2 and 3 (the front row leaves the corner to the counter). Seat → table index y * 4 + x, matching the
+ * One single-person table per seat, in rows of 3, 2 and 3 (the left corner belongs to the counter). Seat → table index y * 4 + x, matching the
  * seeded seats study-01 … study-08 (study-09 … 12 are retired).
  */
 const TABLES = [
@@ -38,9 +38,9 @@ const TABLES = [
   { a: 4.2, b: 1.05 },
   { a: 1.95, b: 2.2 },
   { a: 3.45, b: 2.2 },
-  { a: 0.9, b: 3.25 },
-  { a: 2.05, b: 3.25 },
-  { a: 3.2, b: 3.25 },
+  { a: 2.1, b: 3.3 },
+  { a: 3.3, b: 3.3 },
+  { a: 4.5, b: 3.3 },
 ];
 /**
  * public/library/table-<md5 prefix>.svg: 223×195 units in the room's isometry, shown at 1× with its own line width. ANCHOR = centre of its footprint between the two legs.
@@ -54,7 +54,7 @@ const TABLE_ART = {
 };
 /**
  * Bookshelves (public/library/shelf-<design>-<md5 prefix>.svg, 158×270 units, shown at 1× with their own line width) along the
- * closed wall sections. Designs 22/23 run along b (left wall), 20/21 along a (back-right wall). `anchor` = centre of
+ * closed wall sections. Design 22 runs along b (left wall), 20/21 along a (back-right wall). `anchor` = centre of
  * the shelf's footprint in its SVG. Placed by that floor point.
  */
 const SHELF_ART = {
@@ -64,10 +64,6 @@ const SHELF_ART = {
     src: "/library/shelf-22-1cdd7800.svg",
     anchor: { x: 76.5, y: 212.5 },
   },
-  "23": {
-    src: "/library/shelf-23-c7d4f717.svg",
-    anchor: { x: 78.5, y: 212.5 },
-  },
 } as const;
 const SHELF_SIZE = { w: 158, h: 270 };
 const SHELVES: { art: keyof typeof SHELF_ART; a: number; b: number }[] = [
@@ -75,12 +71,11 @@ const SHELVES: { art: keyof typeof SHELF_ART; a: number; b: number }[] = [
   { art: "21", a: 0.8, b: 0.17 },
   { art: "20", a: 1.5, b: 0.17 },
   { art: "21", a: 4.55, b: 0.17 },
-  { art: "23", a: 0.17, b: 3.6 },
 ];
 
 /**
- * The library counter (public/library/counter-<md5 prefix>.svg, 349×285 units, shown at 1×) in the room's front
- * corner. L-shaped, about 1.1 × 1.1 tiles, open towards the back. Placed by its front floor corner (`anchor`);
+ * The library counter (public/library/counter-<md5 prefix>.svg, 349×285 units, shown at 1×) in the room's left
+ * corner. L-shaped, about 1.1 × 1.1 tiles, open towards the left wall and the back. Placed by its front floor corner (`anchor`);
  * sorted by its centre, half a tile further back.
  */
 const COUNTER = {
@@ -88,7 +83,7 @@ const COUNTER = {
   w: 349,
   h: 285,
   anchor: { x: 177.4, y: 283 },
-  a: 4.95,
+  a: 1.15,
   b: 3.95,
 };
 
