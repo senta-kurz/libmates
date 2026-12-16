@@ -80,13 +80,22 @@ const SHELVES: { art: keyof typeof SHELF_ART; a: number; b: number }[] = [
 
 /**
  * Bean bags in the glass group room (public/library/beanbag-<design>-<md5 prefix>.svg, 67×65 units, shown at 1×).
- * Placed on the part of its floor (a ∈ [2, 4], b ∈ [-2, 0]) that its front wall doesn't hide. Anchor = floor contact.
+ * Its floor is a ∈ [2, 4], b ∈ [-2, 0]; things there are drawn before the glass front wall (GLASS), so they show
+ * through it. Avoid the back right part, which the solid wall at a = 4 hides. Anchor = floor contact.
  */
 const BEANBAG_SIZE = { w: 67, h: 65, anchor: { x: 33.5, y: 52 } };
+/** The group room's glass front wall (public/library/glass-<md5>.svg), drawn over the group room's contents. */
+const GLASS = {
+  src: "/library/glass-ebc3e248.svg",
+  w: 306,
+  h: 406,
+  x: 908.5,
+  y: 213.5,
+};
 const BEANBAGS = [
-  { src: "/library/beanbag-26-b0ce3465.svg", a: 2.345, b: -1.045 },
-  { src: "/library/beanbag-25-8db4069c.svg", a: 2.553, b: -1.703 },
-  { src: "/library/beanbag-24-80fbad8c.svg", a: 2.862, b: -1.162 },
+  { src: "/library/beanbag-26-b0ce3465.svg", a: 2.45, b: -1.35 },
+  { src: "/library/beanbag-25-8db4069c.svg", a: 2.5, b: -0.45 },
+  { src: "/library/beanbag-24-80fbad8c.svg", a: 3.25, b: -0.5 },
 ];
 
 /** The seat sits behind its table's long side (smaller a), facing the viewer. */
@@ -101,7 +110,12 @@ function seatFloor(seat: RoomSeat) {
   return { a: t.a - SEAT_BACK, b: t.b };
 }
 
-type Drawable = { depth: number; key: string; node: ReactNode };
+type Drawable = {
+  depth: number;
+  key: string;
+  node: ReactNode;
+  inGroupRoom?: boolean;
+};
 
 /**
  * The library (design/library-night.jpg): room artwork with study tables and seats on its floor.
@@ -111,6 +125,7 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
   const drawables: Drawable[] = [
     ...BEANBAGS.map((bb, i) => ({
       depth: bb.a + bb.b,
+      inGroupRoom: true,
       key: `beanbag-${i}`,
       node: <BeanBag key={`beanbag-${i}`} {...bb} />,
     })),
@@ -145,7 +160,7 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
   return (
     <div className="@container absolute inset-0">
       <Image
-        src="/library/room-f6bf2e89.svg"
+        src="/library/room-29ff78f9.svg"
         alt=""
         width={ROOM.w}
         height={ROOM.h}
@@ -154,7 +169,22 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
         className="absolute inset-0 size-full"
       />
 
-      {drawables.map((d) => d.node)}
+      {drawables.filter((d) => d.inGroupRoom).map((d) => d.node)}
+      <Image
+        src={GLASS.src}
+        alt=""
+        width={GLASS.w}
+        height={GLASS.h}
+        draggable={false}
+        className="pointer-events-none absolute"
+        style={{
+          left: `${(GLASS.x / ROOM.w) * 100}%`,
+          top: `${(GLASS.y / ROOM.h) * 100}%`,
+          width: `${(GLASS.w / ROOM.w) * 100}%`,
+          height: "auto",
+        }}
+      />
+      {drawables.filter((d) => !d.inGroupRoom).map((d) => d.node)}
 
       <p
         className="absolute rounded-2xl bg-panel px-3 py-1 text-sm whitespace-nowrap shadow"

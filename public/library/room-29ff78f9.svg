@@ -127,40 +127,32 @@
 <path d="M41.5 635L152.5 561L182.5 581L71.5 655L41.5 635Z" fill="#EDB884" stroke-width="2" stroke-linejoin="round" stroke="#BD875B"/>
 <path d="M329.5 443L581.5 275L611.5 295L359.5 463L329.5 443Z" fill="#DFAA78" stroke-width="2" stroke-linejoin="round" stroke="#BD875B"/>
 <path d="M152.5 561L329.5 443L359.5 463L182.5 581L152.5 561Z" fill="#DFAA78" stroke-width="2" stroke-linejoin="round" stroke="#BD875B"/>
-<mask id="stroke0_77_827" fill="white">
+<mask id="stroke0_83_1143" fill="white">
 <path d="M1361.5 315L1511.5 415V215L1361.5 115V315Z"/>
 </mask>
-<path d="M1511.5 415L1361.5 315V115L1511.5 215V415Z" stroke-width="16" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke0_77_827)"/>
-<mask id="stroke1_77_827" fill="white">
+<path d="M1511.5 415L1361.5 315V115L1511.5 215V415Z" stroke-width="16" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke0_83_1143)"/>
+<mask id="stroke1_83_1143" fill="white">
 <path d="M1211.5 215L1361.5 315V115L1211.5 15V215Z"/>
 </mask>
-<path d="M1361.5 315L1211.5 215V15L1361.5 115V315Z" stroke-width="16" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke1_77_827)"/>
-<mask id="stroke2_77_827" fill="white">
+<path d="M1361.5 315L1211.5 215V15L1361.5 115V315Z" stroke-width="16" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke1_83_1143)"/>
+<mask id="stroke2_83_1143" fill="white">
 <path d="M611.5 215L461.5 315V115L611.5 15V215Z"/>
 </mask>
-<path d="M461.5 315L611.5 215V15L461.5 115V315Z" stroke-width="16" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke2_77_827)"/>
-<mask id="stroke3_77_827" fill="white">
+<path d="M461.5 315L611.5 215V15L461.5 115V315Z" stroke-width="16" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke2_83_1143)"/>
+<mask id="stroke3_83_1143" fill="white">
 <path d="M461.5 315L311.5 415V215L461.5 115V315Z"/>
 </mask>
-<path d="M311.5 415L461.5 315V115L311.5 215V415Z" stroke-width="16" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke3_77_827)"/>
-<mask id="stroke4_77_827" fill="white">
+<path d="M311.5 415L461.5 315V115L311.5 215V415Z" stroke-width="16" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke3_83_1143)"/>
+<mask id="stroke4_83_1143" fill="white">
 <path d="M311.5 415L161.5 515V315L311.5 215V415Z"/>
 </mask>
-<path d="M161.5 515L311.5 415V215L161.5 315V515Z" stroke-width="16" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke4_77_827)"/>
+<path d="M161.5 515L311.5 415V215L161.5 315V515Z" stroke-width="16" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke4_83_1143)"/>
 <path d="M1211.5 215L911.5 415V215L1211.5 15V215Z" fill="#E0D3C3" stroke-width="5" stroke-linejoin="round" stroke="black"/>
-<mask id="stroke5_77_827" maskUnits="userSpaceOnUse" x="6.5" y="210" width="1510" height="910" fill="black">
+<mask id="stroke5_83_1143" maskUnits="userSpaceOnUse" x="6.5" y="210" width="1510" height="910" fill="black">
 <rect fill="white" x="6.5" y="210" width="1510" height="910"/>
 <path d="M761.5 1115L1361.5 715L1211.5 615L1511.5 415L1211.5 215L911.5 415L761.5 315L611.5 215L11.5 615L761.5 1115Z"/>
 </mask>
-<path d="M1361.5 715L761.5 1115L11.5 615L611.5 215L761.5 315L911.5 415L1211.5 215L1511.5 415L1211.5 615L1361.5 715Z" stroke-width="10" stroke-linejoin="round" stroke="black" mask="url(#stroke5_77_827)"/>
-<mask id="stroke6_77_827" fill="white">
-<path d="M1099.5 540L1211.5 615V415L1099.5 340V540Z"/>
-</mask>
-<path d="M1211.5 615L1099.5 540V340L1211.5 415V615Z" stroke-width="24" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke6_77_827)"/>
-<mask id="stroke7_77_827" fill="white">
-<path d="M911.5 414L1023.5 489V289L911.5 214V414Z"/>
-</mask>
-<path d="M1023.5 489L911.5 414V214L1023.5 289V489Z" stroke-width="24" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke7_77_827)"/>
+<path d="M1361.5 715L761.5 1115L11.5 615L611.5 215L761.5 315L911.5 415L1211.5 215L1511.5 415L1211.5 615L1361.5 715Z" stroke-width="10" stroke-linejoin="round" stroke="black" mask="url(#stroke5_83_1143)"/>
 <path d="M611.5 215L911.5 415V215L611.5 15V215Z" fill="#F9F1E8" stroke-width="5" stroke-linejoin="round" stroke="black"/>
 <path d="M11.5 635L761.5 1138V1118L11.5 615V635Z" fill="#59646A" stroke-width="5" stroke-linejoin="round" stroke="black"/>
 <path d="M2.5 409V629L11.5 635V415L2.5 409Z" fill="#59646A" stroke-width="5" stroke-linejoin="round" stroke="black"/>
@@ -169,36 +161,12 @@
 <path d="M461.5 315L311.5 415V215L461.5 115V315Z" fill="#D7EDE8" fill-opacity="0.6" stroke-width="5" stroke-linejoin="round" stroke="#848C8F"/>
 <path d="M611.5 215L461.5 315V115L611.5 15V215Z" fill="#D7EDE8" fill-opacity="0.6" stroke-width="5" stroke-linejoin="round" stroke="#848C8F"/>
 <path d="M1211.5 215L1361.5 315V115L1211.5 15V215Z" fill="#D7EDE8" fill-opacity="0.6" stroke-width="5" stroke-linejoin="round" stroke="#848C8F"/>
-<path d="M1099.5 540L1211.5 615V415L1099.5 340V540Z" fill="#D7EDE8" fill-opacity="0.6"/>
-<mask id="stroke8_77_827" fill="white">
-<path d="M1099.5 540L1211.5 615V415L1099.5 340V540Z"/>
-</mask>
-<path d="M1211.5 615L1099.5 540V340L1211.5 415V615Z" stroke-width="16" stroke-linejoin="round" stroke="#848C8F" mask="url(#stroke8_77_827)"/>
-<path d="M911.5 414L1023.5 489V289L911.5 214V414Z" fill="#D7EDE8" fill-opacity="0.6"/>
-<mask id="stroke9_77_827" fill="white">
-<path d="M911.5 414L1023.5 489V289L911.5 214V414Z"/>
-</mask>
-<path d="M1023.5 489L911.5 414V214L1023.5 289V489Z" stroke-width="16" stroke-linejoin="round" stroke="#848C8F" mask="url(#stroke9_77_827)"/>
-<path d="M1023.5 489L1099.5 540V340L1023.5 289V489Z" fill="#D7EDE8" fill-opacity="0.6"/>
-<mask id="stroke10_77_827" fill="white">
-<path d="M1023.5 489L1099.5 540V340L1023.5 289V489Z"/>
-</mask>
-<path d="M1099.5 540L1023.5 489V289L1099.5 340V540Z" stroke-width="16" stroke-linejoin="round" stroke="#848C8F" mask="url(#stroke10_77_827)"/>
 <path d="M1361.5 315L1511.5 415V215L1361.5 115V315Z" fill="#D7EDE8" fill-opacity="0.6" stroke-width="5" stroke-linejoin="round" stroke="#848C8F"/>
 <path d="M1511.5 415L1211.5 615V415L1511.5 215V415Z" fill="#E0D3C3" stroke-width="5" stroke-linejoin="round" stroke="black"/>
 <path d="M161.5 515L11.5 615V415L161.5 315V515Z" fill="#E0D3C3" stroke-width="5" stroke-linejoin="round" stroke="black"/>
 <path d="M1361.5 515L1211.5 415V615L1361.5 715V515Z" fill="#F9F1E8" stroke-width="5" stroke-linejoin="round" stroke="black"/>
-<path d="M1211.5 615L1099.5 540V340L1211.5 415V615Z" stroke-width="5" stroke-linejoin="round" stroke="black"/>
-<path d="M1023.5 490L911.5 415V215L1023.5 290V490Z" stroke-width="5" stroke-linejoin="round" stroke="black"/>
-<path d="M1099.5 540L1023.5 490V290L1099.5 340V540Z" stroke-width="5" stroke-linejoin="round" stroke="black"/>
 <path d="M1400.5 151L1412.5 159L1420.97 274L1414.97 270L1400.5 151Z" fill="#F0FCF9"/>
 <path d="M1379.5 137L1391.5 145L1407.52 281.5L1401.52 277.5L1379.5 137Z" fill="#F0FCF9"/>
-<path d="M1086.5 425L1083.5 423V438L1086.5 440V425Z" fill="#848C8F"/>
-<mask id="stroke11_77_827" maskUnits="userSpaceOnUse" x="1081.5" y="421" width="7" height="21" fill="black">
-<rect fill="white" x="1081.5" y="421" width="7" height="21"/>
-<path d="M1086.5 425L1083.5 423V438L1086.5 440V425Z"/>
-</mask>
-<path d="M1083.5 423L1086.5 425V440L1083.5 438V423Z" stroke-width="4" stroke-linejoin="round" stroke="black" mask="url(#stroke11_77_827)"/>
 <path d="M1361.5 515V736L1370.5 730V509L1361.5 515Z" fill="#59646A" stroke-width="5" stroke-linejoin="round" stroke="black"/>
 <path d="M1211.5 415L1361.5 515L1370.5 509L1220.5 409L1211.5 415Z" fill="#59646A" stroke-width="5" stroke-linejoin="round" stroke="black"/>
 <path d="M1202.5 9L1361.5 116L1370.5 110L1211.5 3L1202.5 9Z" fill="#59646A" stroke-width="5" stroke-linejoin="round" stroke="black"/>
