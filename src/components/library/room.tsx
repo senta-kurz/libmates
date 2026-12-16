@@ -86,10 +86,10 @@ const SHELVES: { art: keyof typeof SHELF_ART; a: number; b: number }[] = [
 const BEANBAG_SIZE = { w: 67, h: 65, anchor: { x: 33.5, y: 52 } };
 /** The group room's glass front wall (public/library/glass-<md5>.svg), drawn over the group room's contents. */
 const GLASS = {
-  src: "/library/glass-ebc3e248.svg",
-  w: 306,
-  h: 406,
-  x: 908.5,
+  src: "/library/glass-93e34e1c.svg",
+  w: 305,
+  h: 405,
+  x: 909,
   y: 213.5,
 };
 const BEANBAGS = [
