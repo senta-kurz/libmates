@@ -1,0 +1,40 @@
+<svg width="305" height="405" viewBox="0 0 305 405" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M178 212L175 210V225L178 227V212Z" fill="#848C8F"/>
+<mask id="stroke0_83_2053" maskUnits="userSpaceOnUse" x="173" y="208" width="7" height="21" fill="black">
+<rect fill="white" x="173" y="208" width="7" height="21"/>
+<path d="M178 212L175 210V225L178 227V212Z"/>
+</mask>
+<path d="M175 210L178 212V227L175 225V210Z" stroke-width="4" stroke-linejoin="round" stroke="black" mask="url(#stroke0_83_2053)"/>
+<mask id="stroke1_83_2053" fill="white">
+<path d="M190.5 327.5L302.5 402.5V202.5L190.5 127.5V327.5Z"/>
+</mask>
+<path d="M302.5 402.5L190.5 327.5V127.5L302.5 202.5V402.5Z" stroke-width="24" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke1_83_2053)"/>
+<mask id="stroke2_83_2053" fill="white">
+<path d="M2.5 201.5L114.5 276.5V76.5L2.5 1.5V201.5Z"/>
+</mask>
+<path d="M114.5 276.5L2.5 201.5V1.5L114.5 76.5V276.5Z" stroke-width="24" stroke-linejoin="round" stroke="#AAB2B4" mask="url(#stroke2_83_2053)"/>
+<path d="M190.5 327.5L302.5 402.5V202.5L190.5 127.5V327.5Z" fill="#D7EDE8" fill-opacity="0.6"/>
+<mask id="stroke3_83_2053" fill="white">
+<path d="M190.5 327.5L302.5 402.5V202.5L190.5 127.5V327.5Z"/>
+</mask>
+<path d="M302.5 402.5L190.5 327.5V127.5L302.5 202.5V402.5Z" stroke-width="16" stroke-linejoin="round" stroke="#848C8F" mask="url(#stroke3_83_2053)"/>
+<path d="M2.5 201.5L114.5 276.5V76.5L2.5 1.5V201.5Z" fill="#D7EDE8" fill-opacity="0.6"/>
+<mask id="stroke4_83_2053" fill="white">
+<path d="M2.5 201.5L114.5 276.5V76.5L2.5 1.5V201.5Z"/>
+</mask>
+<path d="M114.5 276.5L2.5 201.5V1.5L114.5 76.5V276.5Z" stroke-width="16" stroke-linejoin="round" stroke="#848C8F" mask="url(#stroke4_83_2053)"/>
+<path d="M114.5 276.5L190.5 327.5V127.5L114.5 76.5V276.5Z" fill="#D7EDE8" fill-opacity="0.6"/>
+<mask id="stroke5_83_2053" fill="white">
+<path d="M114.5 276.5L190.5 327.5V127.5L114.5 76.5V276.5Z"/>
+</mask>
+<path d="M190.5 327.5L114.5 276.5V76.5L190.5 127.5V327.5Z" stroke-width="16" stroke-linejoin="round" stroke="#848C8F" mask="url(#stroke5_83_2053)"/>
+<path d="M302.5 402.5L190.5 327.5V127.5L302.5 202.5V402.5Z" stroke-width="5" stroke-linejoin="round" stroke="black"/>
+<path d="M114.5 277.5L2.5 202.5V2.5L114.5 77.5V277.5Z" stroke-width="5" stroke-linejoin="round" stroke="black"/>
+<path d="M190.5 327.5L114.5 277.5V77.5L190.5 127.5V327.5Z" stroke-width="5" stroke-linejoin="round" stroke="black"/>
+<path d="M177.5 212.5L174.5 210.5V225.5L177.5 227.5V212.5Z" fill="#848C8F"/>
+<mask id="stroke6_83_2053" maskUnits="userSpaceOnUse" x="172.5" y="208.5" width="7" height="21" fill="black">
+<rect fill="white" x="172.5" y="208.5" width="7" height="21"/>
+<path d="M177.5 212.5L174.5 210.5V225.5L177.5 227.5V212.5Z"/>
+</mask>
+<path d="M174.5 210.5L177.5 212.5V227.5L174.5 225.5V210.5Z" stroke-width="4" stroke-linejoin="round" stroke="black" mask="url(#stroke6_83_2053)"/>
+</svg>
