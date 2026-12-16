@@ -43,30 +43,29 @@ const TABLES = [
   { a: 4.2, b: 3.3 },
 ];
 /**
- * public/library/table-<md5 prefix>.svg: 223×195 units in the room's isometry, shown at 1× (line width 2 like the
- * room). ANCHOR = centre of its footprint between the two legs.
+ * public/library/table-<md5 prefix>.svg: 223×195 units in the room's isometry, shown at 1× with its own line width. ANCHOR = centre of its footprint between the two legs.
  */
 const TABLE_ART = {
-  src: "/library/table-034a8c84.svg",
+  src: "/library/table-6d64c581.svg",
   w: 223,
   h: 195,
   scale: 1,
   anchor: { x: 100, y: 115.7 },
 };
 /**
- * Bookshelves (public/library/shelf-<design>-<md5 prefix>.svg, 158×270 units, line width 2, shown at 1×) along the
+ * Bookshelves (public/library/shelf-<design>-<md5 prefix>.svg, 158×270 units, shown at 1× with their own line width) along the
  * closed wall sections. Designs 22/23 run along b (left wall), 20/21 along a (back-right wall). `anchor` = centre of
  * the shelf's footprint in its SVG. Placed by that floor point.
  */
 const SHELF_ART = {
-  "20": { src: "/library/shelf-20-7ac12a9f.svg", anchor: { x: 79, y: 212.5 } },
-  "21": { src: "/library/shelf-21-8b8d6c03.svg", anchor: { x: 81, y: 212.5 } },
+  "20": { src: "/library/shelf-20-70c102a9.svg", anchor: { x: 79, y: 212.5 } },
+  "21": { src: "/library/shelf-21-e9f97c43.svg", anchor: { x: 81, y: 212.5 } },
   "22": {
-    src: "/library/shelf-22-599f1188.svg",
+    src: "/library/shelf-22-1cdd7800.svg",
     anchor: { x: 76.5, y: 212.5 },
   },
   "23": {
-    src: "/library/shelf-23-5819beb7.svg",
+    src: "/library/shelf-23-c7d4f717.svg",
     anchor: { x: 78.5, y: 212.5 },
   },
 } as const;

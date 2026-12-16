@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 
 const MIN_ZOOM = 1;
 /** "Not too close": the room never gets bigger than this. */
@@ -23,7 +30,13 @@ function clampView(v: View, size: Size): View {
 }
 
 /** Zoom by `factor` around the viewport point (qx, qy), so the spot under the cursor stays put. */
-function zoomAround(v: View, factor: number, qx: number, qy: number, size: Size): View {
+function zoomAround(
+  v: View,
+  factor: number,
+  qx: number,
+  qy: number,
+  size: Size,
+): View {
   const s = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v.s * factor));
   const k = s / v.s;
   return clampView({ s, x: qx - (qx - v.x) * k, y: qy - (qy - v.y) * k }, size);
@@ -33,15 +46,29 @@ function zoomAround(v: View, factor: number, qx: number, qy: number, size: Size)
  * Fills the space it gets and shows `children` (a stage with the given aspect ratio) fitted inside.
  * The page itself never scrolls (it must be `overflow-hidden`; the zoomed stage spills over to the window edge):
  * mouse wheel / trackpad pinch / two-finger pinch zoom (1×–2.5×), dragging pans
- * while zoomed, and the +/−/fit buttons do the same for keyboard users. Only `transform` changes, so moving the
- * stage never repaints it (no Safari trails).
+ * while zoomed, and the +/−/fit buttons do the same for keyboard users. Zooming resizes the stage (layout), so
+ * the SVG artwork is drawn sharp at every zoom level instead of a scaled-up bitmap; panning only changes
+ * `transform`, so moving the stage never repaints it (no Safari trails).
  */
-export function ZoomableStage({ ratio, label, children }: { ratio: number; label: string; children: ReactNode }) {
+export function ZoomableStage({
+  ratio,
+  label,
+  children,
+}: {
+  ratio: number;
+  label: string;
+  children: ReactNode;
+}) {
   const viewport = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 });
   const [panning, setPanning] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const gesture = useRef<{ startX: number; startY: number; moved: boolean; pinchDist?: number }>({
+  const gesture = useRef<{
+    startX: number;
+    startY: number;
+    moved: boolean;
+    pinchDist?: number;
+  }>({
     startX: 0,
     startY: 0,
     moved: false,
@@ -62,7 +89,12 @@ export function ZoomableStage({ ratio, label, children }: { ratio: number; label
       const r = el.getBoundingClientRect();
       // Trackpad pinch arrives as a wheel event with ctrlKey and small deltas.
       const factor = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));
-      setView((v) => zoomAround(v, factor, e.clientX - r.left, e.clientY - r.top, { w: r.width, h: r.height }));
+      setView((v) =>
+        zoomAround(v, factor, e.clientX - r.left, e.clientY - r.top, {
+          w: r.width,
+          h: r.height,
+        }),
+      );
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
@@ -72,7 +104,9 @@ export function ZoomableStage({ ratio, label, children }: { ratio: number; label
   useEffect(() => {
     const el = viewport.current;
     if (!el) return;
-    const observer = new ResizeObserver(() => setView((v) => clampView(v, size())));
+    const observer = new ResizeObserver(() =>
+      setView((v) => clampView(v, size())),
+    );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -112,7 +146,10 @@ export function ZoomableStage({ ratio, label, children }: { ratio: number; label
         const dy = (next.y - prev.y) / 2;
         setView((v) => {
           const zoomed = zoomAround(v, factor, mid.x, mid.y, size());
-          return clampView({ ...zoomed, x: zoomed.x + dx, y: zoomed.y + dy }, size());
+          return clampView(
+            { ...zoomed, x: zoomed.x + dx, y: zoomed.y + dy },
+            size(),
+          );
         });
       }
       g.pinchDist = dist;
@@ -122,12 +159,21 @@ export function ZoomableStage({ ratio, label, children }: { ratio: number; label
 
     // One pointer: pan, but only once it moved far enough to not be a click.
     if (!g.moved) {
-      if (Math.hypot(e.clientX - g.startX, e.clientY - g.startY) < DRAG_THRESHOLD_PX) return;
+      if (
+        Math.hypot(e.clientX - g.startX, e.clientY - g.startY) <
+        DRAG_THRESHOLD_PX
+      )
+        return;
       g.moved = true;
       viewport.current?.setPointerCapture(e.pointerId);
       setPanning(true);
     }
-    setView((v) => clampView({ ...v, x: v.x + next.x - prev.x, y: v.y + next.y - prev.y }, size()));
+    setView((v) =>
+      clampView(
+        { ...v, x: v.x + next.x - prev.x, y: v.y + next.y - prev.y },
+        size(),
+      ),
+    );
   }
 
   function onPointerUp(e: PointerEvent<HTMLDivElement>) {
@@ -174,24 +220,45 @@ export function ZoomableStage({ ratio, label, children }: { ratio: number; label
         }`}
       >
         <div
-          className="absolute inset-0 flex items-center justify-center will-change-transform"
+          className="absolute top-0 left-0 flex items-center justify-center will-change-transform"
           style={{
             containerType: "size",
-            transform: `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.s})`,
-            transformOrigin: "0 0",
+            width: `${view.s * 100}%`,
+            height: `${view.s * 100}%`,
+            transform: `translate3d(${view.x}px, ${view.y}px, 0)`,
           }}
         >
-          <div className="relative" style={{ aspectRatio: String(ratio), width: `min(100cqw, 100cqh * ${ratio})` }}>
+          <div
+            className="relative"
+            style={{
+              aspectRatio: String(ratio),
+              width: `min(100cqw, 100cqh * ${ratio})`,
+            }}
+          >
             {children}
           </div>
         </div>
       </div>
 
       <div className="absolute right-2 bottom-2 z-10 flex flex-col gap-2">
-        <button type="button" aria-label="Zoom in" title="Zoom in" disabled={view.s >= MAX_ZOOM} onClick={() => zoomButton(BUTTON_STEP)} className={buttonClass}>
+        <button
+          type="button"
+          aria-label="Zoom in"
+          title="Zoom in"
+          disabled={view.s >= MAX_ZOOM}
+          onClick={() => zoomButton(BUTTON_STEP)}
+          className={buttonClass}
+        >
           +
         </button>
-        <button type="button" aria-label="Zoom out" title="Zoom out" disabled={!zoomed} onClick={() => zoomButton(1 / BUTTON_STEP)} className={buttonClass}>
+        <button
+          type="button"
+          aria-label="Zoom out"
+          title="Zoom out"
+          disabled={!zoomed}
+          onClick={() => zoomButton(1 / BUTTON_STEP)}
+          className={buttonClass}
+        >
           −
         </button>
         <button
