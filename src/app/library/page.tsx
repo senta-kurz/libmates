@@ -9,7 +9,8 @@ import { AppHeader } from "@/components/app-header";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Heartbeat } from "@/components/library/heartbeat";
 import { ReplaceUrl } from "@/components/replace-url";
-import { Room } from "@/components/library/room";
+import { ROOM, Room } from "@/components/library/room";
+import { ZoomableStage } from "@/components/library/zoomable-stage";
 import { NudgeToasts } from "@/components/social/nudge-toasts";
 import { SessionTimer } from "@/components/library/session-timer";
 
@@ -50,17 +51,18 @@ async function LibraryContent({ searchParams }: { searchParams: PageProps<"/libr
           startedAt={open?.startedAt.toISOString()}
           initialMinutes={open ? minutesBetween(open.startedAt, new Date()) : 0}
         />
+        {error === "taken" && (
+          <p role="alert" className="rounded-2xl bg-panel px-5 py-3 text-ticket shadow-lg">
+            Seat just taken. Pick another one!
+          </p>
+        )}
       </div>
-
-      {error === "taken" && (
-        <p role="alert" className="rounded-2xl bg-panel px-5 py-3 text-ticket shadow-lg">
-          Seat just taken. Pick another one!
-        </p>
-      )}
       {/* Drop ?error=… so the next refresh doesn't show the alert again. */}
       {error && <ReplaceUrl href="/library" />}
 
-      <Room seats={seats} meId={userId} friendIds={friendIds} />
+      <ZoomableStage ratio={ROOM.w / ROOM.h} label="Library room: scroll or pinch to zoom, drag to move">
+        <Room seats={seats} meId={userId} friendIds={friendIds} />
+      </ZoomableStage>
 
       {seated ? <Heartbeat /> : <NudgeToasts />}
       <AutoRefresh intervalMs={15_000} />
@@ -70,7 +72,11 @@ async function LibraryContent({ searchParams }: { searchParams: PageProps<"/libr
 
 export default function LibraryPage({ searchParams }: PageProps<"/library">) {
   return (
-    <main id="main" className="flex flex-1 flex-col gap-6 bg-gradient-to-b from-night-bg to-night-bg-2 p-4 sm:p-8">
+    // Exactly one screen high: the page never scrolls, the room zooms instead.
+    <main
+      id="main"
+      className="flex h-dvh flex-col gap-4 overflow-hidden bg-gradient-to-b from-night-bg to-night-bg-2 p-4 sm:gap-6 sm:p-8"
+    >
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-panel/20" />}>
         <LibraryContent searchParams={searchParams} />
       </Suspense>
