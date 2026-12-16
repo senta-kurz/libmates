@@ -28,33 +28,34 @@ const toPct = (p: { x: number; y: number }) => ({
   top: `${(p.y / ROOM.h) * 100}%`,
 });
 
-/** Table centres on the floor (seat.y = table index). Seats x 0/1 sit behind the table (smaller a), 2/3 in front. */
-const TABLES = [
-  { a: 1.3, b: 1.2 },
-  { a: 3.7, b: 1.2 },
-  { a: 2.5, b: 3.0 },
-];
 /**
- * public/library/table-<md5 prefix>.svg: 223×195 units, drawn in the room's isometry with 1-unit lines. Shown at
- * 2× so its lines match the room's 2-unit lines. ANCHOR = centre of its footprint between the two legs.
+ * One single-person table per seat, in a 4 × 3 grid (rows along b). Seat → table index y * 4 + x, matching the
+ * seeded seats study-01 … study-12.
+ */
+const TABLE_A = [0.9, 2.1, 3.3, 4.5];
+const TABLE_B = [0.8, 2.0, 3.2];
+const TABLES = TABLE_B.flatMap((b) => TABLE_A.map((a) => ({ a, b })));
+/**
+ * public/library/table-<md5 prefix>.svg: 223×195 units in the room's isometry, shown at 1× (line width 2 like the
+ * room). ANCHOR = centre of its footprint between the two legs.
  */
 const TABLE_ART = {
-  src: "/library/table-6d64c581.svg",
+  src: "/library/table-034a8c84.svg",
   w: 223,
   h: 195,
-  scale: 2,
+  scale: 1,
   anchor: { x: 100, y: 115.7 },
 };
-/** Seats along the table's long sides (which run along b). */
-const SEAT_OFFSET = { a: 0.62, b: 0.45 };
+/** The seat sits behind its table's long side (smaller a), facing the viewer. */
+const SEAT_BACK = 0.42;
 /** Avatars sit at roughly table height above their floor point. */
-const SIT_LIFT = 75;
+const SIT_LIFT = 50;
+
+const tableIndex = (seat: RoomSeat) => seat.y * 4 + seat.x;
 
 function seatFloor(seat: RoomSeat) {
-  const t = TABLES[seat.y];
-  const side = seat.x < 2 ? -1 : 1;
-  const along = seat.x % 2 === 0 ? -1 : 1;
-  return { a: t.a + side * SEAT_OFFSET.a, b: t.b + along * SEAT_OFFSET.b };
+  const t = TABLES[tableIndex(seat)];
+  return { a: t.a - SEAT_BACK, b: t.b };
 }
 
 type Drawable = { depth: number; key: string; node: ReactNode };
@@ -71,7 +72,13 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
       node: <Table key={`table-${i}`} a={t.a} b={t.b} />,
     })),
     ...seats
-      .filter((s) => s.y >= 0 && s.y < TABLES.length)
+      .filter(
+        (s) =>
+          s.x >= 0 &&
+          s.x < 4 &&
+          tableIndex(s) >= 0 &&
+          tableIndex(s) < TABLES.length,
+      )
       .map((s) => {
         const f = seatFloor(s);
         return {
