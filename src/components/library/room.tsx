@@ -74,7 +74,7 @@ const SHELVES: { art: keyof typeof SHELF_ART; a: number; b: number }[] = [
 ];
 
 /**
- * The library counter (public/library/counter-<md5 prefix>.svg, 349×285 units, shown at 1×) in the room's left
+ * The library counter (public/library/counter-<md5 prefix>.svg, 349×285 units, shown at 0.9×) in the room's left
  * corner. L-shaped, about 1.1 × 1.1 tiles, open towards the left wall and the back. Placed by its front floor corner (`anchor`);
  * sorted by its centre, half a tile further back.
  */
@@ -83,7 +83,8 @@ const COUNTER = {
   w: 349,
   h: 285,
   anchor: { x: 177.4, y: 283 },
-  a: 1.15,
+  scale: 0.9,
+  a: 1.05,
   b: 3.95,
 };
 
@@ -139,7 +140,7 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
       node: <BeanBag key={`beanbag-${i}`} {...bb} />,
     })),
     {
-      depth: COUNTER.a + COUNTER.b - 1.1,
+      depth: COUNTER.a + COUNTER.b - 1.1 * COUNTER.scale,
       key: "counter",
       node: <Counter key="counter" />,
     },
@@ -216,7 +217,7 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
 
 function Counter() {
   const p = iso(COUNTER.a, COUNTER.b);
-  const { w, h, anchor } = COUNTER;
+  const { w, h, anchor, scale } = COUNTER;
   return (
     <Image
       src={COUNTER.src}
@@ -226,9 +227,9 @@ function Counter() {
       draggable={false}
       className="pointer-events-none absolute"
       style={{
-        left: `${((p.x - anchor.x) / ROOM.w) * 100}%`,
-        top: `${((p.y - anchor.y) / ROOM.h) * 100}%`,
-        width: `${(w / ROOM.w) * 100}%`,
+        left: `${((p.x - anchor.x * scale) / ROOM.w) * 100}%`,
+        top: `${((p.y - anchor.y * scale) / ROOM.h) * 100}%`,
+        width: `${((w * scale) / ROOM.w) * 100}%`,
         height: "auto",
       }}
     />
