@@ -13,7 +13,8 @@ type AppHeaderProps = {
 /** Top bar on app screens: logo + profile button (-> Home), Desk | Library toggle, End session + coin chip. */
 export function AppHeader({ user, tab, seated = false }: AppHeaderProps) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3">
+    // Floats above zoomed room art; only its panels catch the pointer, the gaps let wheel/drag through.
+    <header className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-3 [&>*]:pointer-events-auto">
       <div className="flex items-center gap-3">
         <p translate="no" className="flex h-14 items-center rounded-2xl bg-panel px-5 text-3xl shadow-lg">
           LibMates

@@ -46,7 +46,7 @@ async function LibraryContent({ searchParams }: { searchParams: PageProps<"/libr
       <AppHeader user={user} tab="library" seated={seated} />
       <h1 className="sr-only">Library</h1>
 
-      <div className="flex flex-wrap items-start gap-4">
+      <div className="pointer-events-none relative z-10 flex flex-wrap items-start gap-4 [&>*]:pointer-events-auto">
         <SessionTimer
           startedAt={open?.startedAt.toISOString()}
           initialMinutes={open ? minutesBetween(open.startedAt, new Date()) : 0}

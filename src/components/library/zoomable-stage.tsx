@@ -31,7 +31,8 @@ function zoomAround(v: View, factor: number, qx: number, qy: number, size: Size)
 
 /**
  * Fills the space it gets and shows `children` (a stage with the given aspect ratio) fitted inside.
- * The page itself never scrolls: mouse wheel / trackpad pinch / two-finger pinch zoom (1×–2.5×), dragging pans
+ * The page itself never scrolls (it must be `overflow-hidden`; the zoomed stage spills over to the window edge):
+ * mouse wheel / trackpad pinch / two-finger pinch zoom (1×–2.5×), dragging pans
  * while zoomed, and the +/−/fit buttons do the same for keyboard users. Only `transform` changes, so moving the
  * stage never repaints it (no Safari trails).
  */
@@ -166,7 +167,9 @@ export function ZoomableStage({ ratio, label, children }: { ratio: number; label
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onClickCapture={onClickCapture}
-        className={`absolute inset-0 touch-none overflow-hidden select-none ${
+        // No overflow clipping here: zoomed in, the room floats behind the header and is only cut off at the
+        // window edge (the page itself clips). Overlays above it need `relative z-10`.
+        className={`absolute inset-0 touch-none select-none ${
           panning ? "cursor-grabbing" : zoomed ? "cursor-grab" : ""
         }`}
       >
@@ -184,7 +187,7 @@ export function ZoomableStage({ ratio, label, children }: { ratio: number; label
         </div>
       </div>
 
-      <div className="absolute right-2 bottom-2 flex flex-col gap-2">
+      <div className="absolute right-2 bottom-2 z-10 flex flex-col gap-2">
         <button type="button" aria-label="Zoom in" title="Zoom in" disabled={view.s >= MAX_ZOOM} onClick={() => zoomButton(BUTTON_STEP)} className={buttonClass}>
           +
         </button>
