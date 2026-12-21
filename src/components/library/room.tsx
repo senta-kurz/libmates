@@ -125,8 +125,8 @@ const LOUNGE_PROPS = [
     h: 71,
     anchor: { x: 32, y: 56 },
     scale: 1.25,
-    a: 2.8,
-    b: -1.8,
+    a: 2.65,
+    b: -1.45,
   },
   // A tall plant in the back corner, behind the sofa.
   {
