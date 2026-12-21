@@ -8,6 +8,8 @@ export type RoomSeat = {
   x: number;
   y: number;
   occupant: { id: string; displayName: string; avatar: string | null } | null;
+  /** The occupant is on a break: the seat stays theirs (SPECS.md §5.1). */
+  onBreak?: boolean;
 };
 
 type RoomProps = { seats: RoomSeat[]; meId: string; friendIds: Set<string> };
@@ -415,9 +417,11 @@ function Seat({
     <div
       className="absolute aspect-square"
       style={place}
-      title={`${seat.occupant.displayName} is studying here`}
+      title={`${seat.occupant.displayName} is ${seat.onBreak ? "on a break" : "studying here"}`}
     >
-      <span className={`block size-full rounded-full ${ring}`}>
+      <span
+        className={`block size-full rounded-full ${ring} ${seat.onBreak ? "opacity-70" : ""}`}
+      >
         <Avatar
           name={seat.occupant.displayName}
           src={seat.occupant.avatar}
@@ -430,8 +434,18 @@ function Seat({
       >
         <span className="sr-only">{label}: </span>
         {isMe ? "You" : seat.occupant.displayName}
-        <span className="sr-only"> studying here</span>
+        <span className="sr-only">
+          {seat.onBreak ? " on a break" : " studying here"}
+        </span>
       </span>
+      {seat.onBreak && (
+        <span
+          aria-hidden
+          className="absolute -top-1 -right-1 flex size-[45%] items-center justify-center rounded-full bg-panel text-[1.4cqw] leading-none shadow"
+        >
+          ☕
+        </span>
+      )}
     </div>
   );
 }

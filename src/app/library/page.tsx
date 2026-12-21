@@ -3,8 +3,12 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getUserId } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { minutesBetween } from "@/lib/dates";
-import { endStaleSessions, getOpenSession } from "@/lib/sessions";
+import {
+  endStaleSessions,
+  getOpenSession,
+  isOnBreak,
+  timerProps,
+} from "@/lib/sessions";
 import { AppHeader } from "@/components/app-header";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Heartbeat } from "@/components/library/heartbeat";
@@ -18,17 +22,39 @@ export const metadata: Metadata = { title: "Library · LibMates" };
 
 // Library overview (SPECS.md §4.2): pick a free seat to start a study session.
 
-async function LibraryContent({ searchParams }: { searchParams: PageProps<"/library">["searchParams"] }) {
+async function LibraryContent({
+  searchParams,
+}: {
+  searchParams: PageProps<"/library">["searchParams"];
+}) {
   const userId = await getUserId();
   if (!userId) redirect("/login");
 
   await endStaleSessions();
   const [{ error }, user, seats, friendships, open] = await Promise.all([
     searchParams,
-    db.user.findUnique({ where: { id: userId }, select: { coins: true, displayName: true, avatar: true } }),
+    db.user.findUnique({
+      where: { id: userId },
+      select: { coins: true, displayName: true, avatar: true },
+    }),
     db.seat.findMany({
       where: { zone: "study" },
-      select: { id: true, x: true, y: true, occupant: { select: { id: true, displayName: true, avatar: true } } },
+      select: {
+        id: true,
+        x: true,
+        y: true,
+        occupant: { select: { id: true, displayName: true, avatar: true } },
+        sessions: {
+          where: { endedAt: null },
+          select: {
+            startedAt: true,
+            breakSeconds: true,
+            breakStartedAt: true,
+            breakEndsAt: true,
+          },
+          take: 1,
+        },
+      },
     }),
     db.friendship.findMany({
       where: { status: "accepted", OR: [{ userId }, { friendId: userId }] },
@@ -38,8 +64,15 @@ async function LibraryContent({ searchParams }: { searchParams: PageProps<"/libr
   ]);
   if (!user) redirect("/login");
 
-  const friendIds = new Set(friendships.map((f) => (f.userId === userId ? f.friendId : f.userId)));
+  const friendIds = new Set(
+    friendships.map((f) => (f.userId === userId ? f.friendId : f.userId)),
+  );
   const seated = Boolean(open?.seatId);
+  const now = new Date();
+  const roomSeats = seats.map(({ sessions, ...s }) => ({
+    ...s,
+    onBreak: Boolean(s.occupant && sessions[0] && isOnBreak(sessions[0], now)),
+  }));
 
   return (
     <>
@@ -47,12 +80,12 @@ async function LibraryContent({ searchParams }: { searchParams: PageProps<"/libr
       <h1 className="sr-only">Library</h1>
 
       <div className="pointer-events-none relative z-10 flex flex-wrap items-start gap-4 [&>*]:pointer-events-auto">
-        <SessionTimer
-          startedAt={open?.startedAt.toISOString()}
-          initialMinutes={open ? minutesBetween(open.startedAt, new Date()) : 0}
-        />
+        <SessionTimer timer={open?.seatId ? timerProps(open, now) : null} />
         {error === "taken" && (
-          <p role="alert" className="rounded-2xl bg-panel px-5 py-3 text-ticket shadow-lg">
+          <p
+            role="alert"
+            className="rounded-2xl bg-panel px-5 py-3 text-ticket shadow-lg"
+          >
             Seat just taken. Pick another one!
           </p>
         )}
@@ -60,8 +93,11 @@ async function LibraryContent({ searchParams }: { searchParams: PageProps<"/libr
       {/* Drop ?error=… so the next refresh doesn't show the alert again. */}
       {error && <ReplaceUrl href="/library" />}
 
-      <ZoomableStage ratio={ROOM.w / ROOM.h} label="Library room: scroll or pinch to zoom, drag to move">
-        <Room seats={seats} meId={userId} friendIds={friendIds} />
+      <ZoomableStage
+        ratio={ROOM.w / ROOM.h}
+        label="Library room: scroll or pinch to zoom, drag to move"
+      >
+        <Room seats={roomSeats} meId={userId} friendIds={friendIds} />
       </ZoomableStage>
 
       {seated ? <Heartbeat /> : <NudgeToasts />}
@@ -77,7 +113,11 @@ export default function LibraryPage({ searchParams }: PageProps<"/library">) {
       id="main"
       className="flex h-dvh flex-col gap-4 overflow-hidden bg-gradient-to-b from-night-bg to-night-bg-2 p-4 sm:gap-6 sm:p-8"
     >
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-panel/20" />}>
+      <Suspense
+        fallback={
+          <div className="h-96 animate-pulse rounded-3xl bg-panel/20" />
+        }
+      >
         <LibraryContent searchParams={searchParams} />
       </Suspense>
     </main>

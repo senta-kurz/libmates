@@ -110,6 +110,11 @@ model StudySession {
   lastHeartbeatAt DateTime  @default(now()) @map("last_heartbeat_at")
   endedAt         DateTime? @map("ended_at")
   durationMinutes Int?      @map("duration_minutes")
+  /// Finished breaks, in seconds. Not counted as study time.
+  breakSeconds    Int       @default(0) @map("break_seconds")
+  /// Running break (both set) or none (both null). Ends on its own at breakEndsAt.
+  breakStartedAt  DateTime? @map("break_started_at")
+  breakEndsAt     DateTime? @map("break_ends_at")
 
   user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   seat Seat? @relation(fields: [seatId], references: [id], onDelete: SetNull)

@@ -1,9 +1,14 @@
 import { db } from "@/lib/db";
-import { minutesBetween } from "@/lib/dates";
-import { HEARTBEAT_TIMEOUT_MS } from "@/lib/sessions";
+import {
+  HEARTBEAT_TIMEOUT_MS,
+  isOnBreak,
+  sessionTimesSelect,
+  studyMinutes,
+} from "@/lib/sessions";
 import { effectiveStreak } from "@/lib/streaks";
 
-export type FriendStatus = { kind: "studying"; minutes: number } | { kind: "offline" };
+export type FriendStatus =
+  { kind: "studying"; minutes: number; onBreak: boolean } | { kind: "offline" };
 
 export type FriendSummary = {
   id: string;
@@ -15,7 +20,11 @@ export type FriendSummary = {
   nudgesMuted: boolean;
 };
 
-export type FriendRequest = { id: string; displayName: string; avatar: string | null };
+export type FriendRequest = {
+  id: string;
+  displayName: string;
+  avatar: string | null;
+};
 
 export type FriendsOverview = {
   friends: FriendSummary[];
@@ -24,7 +33,10 @@ export type FriendsOverview = {
 };
 
 /** Friends (studying first, longest session first, then by name) plus open requests in both directions. */
-export async function getFriendsOverview(userId: string, now = new Date()): Promise<FriendsOverview> {
+export async function getFriendsOverview(
+  userId: string,
+  now = new Date(),
+): Promise<FriendsOverview> {
   const liveSince = new Date(now.getTime() - HEARTBEAT_TIMEOUT_MS);
   const person = {
     select: {
@@ -34,10 +46,16 @@ export async function getFriendsOverview(userId: string, now = new Date()): Prom
       timeZone: true,
       streak: { select: { currentStreak: true, lastStudyDate: true } },
       sessions: {
-        where: { endedAt: null, lastHeartbeatAt: { gte: liveSince } },
+        where: {
+          endedAt: null,
+          OR: [
+            { lastHeartbeatAt: { gte: liveSince } },
+            { breakEndsAt: { gte: liveSince } },
+          ],
+        },
         orderBy: { startedAt: "desc" as const },
         take: 1,
-        select: { startedAt: true },
+        select: sessionTimesSelect,
       },
     },
   };
@@ -52,8 +70,14 @@ export async function getFriendsOverview(userId: string, now = new Date()): Prom
   for (const row of rows) {
     const other = row.userId === userId ? row.friend : row.user;
     if (row.status === "pending") {
-      const request = { id: other.id, displayName: other.displayName, avatar: other.avatar };
-      (row.friendId === userId ? overview.incoming : overview.outgoing).push(request);
+      const request = {
+        id: other.id,
+        displayName: other.displayName,
+        avatar: other.avatar,
+      };
+      (row.friendId === userId ? overview.incoming : overview.outgoing).push(
+        request,
+      );
       continue;
     }
     const live = other.sessions[0];
@@ -64,7 +88,11 @@ export async function getFriendsOverview(userId: string, now = new Date()): Prom
       streak: effectiveStreak(other.streak, other.timeZone, now),
       nudgesMuted: row.userId === userId ? row.userMuted : row.friendMuted,
       status: live
-        ? { kind: "studying", minutes: minutesBetween(live.startedAt, now) }
+        ? {
+            kind: "studying",
+            minutes: studyMinutes(live, now),
+            onBreak: isOnBreak(live, now),
+          }
         : { kind: "offline" },
     });
   }

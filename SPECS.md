@@ -93,6 +93,12 @@ Priority: **P0** = MVP, **P1** = soon after, **P2** = later.
 - A user starts a session by picking a free seat. Only one session per user can run at a time.
 - The session ends when the user leaves the seat, logs out, or is inactive. *Inactive* means no heartbeat from the client for 5 minutes. In that case the session ends at the last heartbeat.
 - `duration_minutes` is stored when the session ends. Sessions shorter than 1 minute are discarded.
+- **Breaks:** during a session the user can pause the timer for 5, 10, 15 or 30 minutes (☕ Break on the timer card).
+  - The seat stays theirs and the session stays open; the inactivity timeout counts from the end of the break, so closing the laptop during a break is fine.
+  - The card shows a countdown and "Back to studying". The break ends early on that button, or on its own when the time is up, and the timer continues.
+  - Break time is not study time: it doesn't count towards `duration_minutes`, streaks or quests.
+  - Friends see "on a break" instead of "studying for …", and the seat shows a ☕.
+  - A break interrupts the session for *Focus buddies* ("without a pause", see Q7).
 - Each seat holds at most one user. If two users pick the same seat at once, the first wins and the second sees "Seat just taken".
 - **Acceptance:**
   - After the user picks a seat, the timer starts at `00 h 00 min`, and within one polling interval the user appears in that seat for everyone else.
@@ -172,7 +178,7 @@ This section describes entities, not exact Prisma types. The schema itself lives
 | `users` / `profiles` | id, email, password_hash, display_name, avatar, date_of_birth, coins, tickets, theme, created_at | display_name unique |
 | `friendships` | user_id, friend_id, status (`pending`/`accepted`) | one row per pair |
 | `seats` | id, zone, x, y, occupied_by | static layout + live occupancy |
-| `study_sessions` | user_id, seat_id, started_at, last_heartbeat_at, ended_at, duration_minutes | at most one open session per user |
+| `study_sessions` | user_id, seat_id, started_at, last_heartbeat_at, ended_at, duration_minutes, break_seconds, break_started_at, break_ends_at | at most one open session per user |
 | `streaks` | user_id, current_streak, longest_streak, last_study_date | |
 | `challenges` | id, title, description, type, goal_minutes, deadline, reward_coins, reward_tickets | UI name: Quest |
 | `challenge_participants` | challenge_id, user_id, joined_at, progress, rewarded_at | `rewarded_at` makes payout idempotent |
