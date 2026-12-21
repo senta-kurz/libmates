@@ -31,8 +31,8 @@ const toPct = (p: { x: number; y: number }) => ({
 });
 
 /**
- * Study-room furniture (tables, seats, shelves, counter, plants) is drawn at this size relative to its artwork, so
- * more tables fit the room. The group room's furniture keeps its own sizes.
+ * All library furniture (tables, seats, shelves, counter, plants, and the group room's sofa and bean bag) is drawn
+ * at this size relative to its artwork, so more tables fit the room and both rooms match.
  */
 const FURNITURE_SCALE = 0.75;
 
