@@ -31,25 +31,30 @@ const toPct = (p: { x: number; y: number }) => ({
 });
 
 /**
- * One single-person table per seat, in rows of 3, 2 and 3 (the left corner belongs to the counter). Seat → table index y * 4 + x, matching the
- * seeded seats study-01 … study-08 (study-09 … 12 are retired).
+ * Study-room furniture (tables, seats, shelves, counter, plants) is drawn at this size relative to its artwork, so
+ * more tables fit the room. The group room's furniture keeps its own sizes.
  */
-// A tidy grid: two rows (b = 1.35, 2.75) of four tables, one tile apart along a.
-const TABLES = [1.35, 2.75].flatMap((b) =>
-  [1.5, 2.5, 3.5, 4.5].map((a) => ({ a, b })),
+const FURNITURE_SCALE = 0.75;
+
+/**
+ * One single-person table per seat in a tidy grid: three rows (b) of four tables (a). Seat → table index
+ * y * 4 + x, matching the seeded seats study-01 … study-12.
+ */
+const TABLES = [0.95, 2, 3.05].flatMap((b) =>
+  [1.55, 2.4, 3.25, 4.1].map((a) => ({ a, b })),
 );
 /**
- * public/library/table-<md5 prefix>.svg: 223×195 units in the room's isometry, shown at 1× with its own line width. ANCHOR = centre of its footprint between the two legs.
+ * public/library/table-<md5 prefix>.svg: 223×195 units in the room's isometry, shown at FURNITURE_SCALE. ANCHOR = centre of its footprint between the two legs.
  */
 const TABLE_ART = {
   src: "/library/table-6d64c581.svg",
   w: 223,
   h: 195,
-  scale: 1,
+  scale: FURNITURE_SCALE,
   anchor: { x: 100, y: 115.7 },
 };
 /**
- * Bookshelves (public/library/shelf-<design>-<md5 prefix>.svg, 158×270 units, shown at 1× with their own line width) along the
+ * Bookshelves (public/library/shelf-<design>-<md5 prefix>.svg, 158×270 units, shown at FURNITURE_SCALE) along the
  * closed wall sections. Design 22 runs along b (left wall), 20/21 along a (back-right wall). `anchor` = centre of
  * the shelf's footprint in its SVG. Placed by that floor point.
  */
@@ -63,15 +68,15 @@ const SHELF_ART = {
 } as const;
 const SHELF_SIZE = { w: 158, h: 270 };
 const SHELVES: { art: keyof typeof SHELF_ART; a: number; b: number }[] = [
-  { art: "22", a: 0.17, b: 0.8 },
-  { art: "21", a: 0.8, b: 0.17 },
-  { art: "20", a: 1.5, b: 0.17 },
-  { art: "21", a: 4.55, b: 0.17 },
+  { art: "22", a: 0.13, b: 0.8 },
+  { art: "21", a: 0.75, b: 0.13 },
+  { art: "20", a: 1.3, b: 0.13 },
+  { art: "21", a: 4.55, b: 0.13 },
 ];
 
 /**
- * The library counter (public/library/counter-<md5 prefix>.svg, 349×285 units, shown at 0.9×) in the room's left
- * corner. L-shaped, about 1.1 × 1.1 tiles, open towards the left wall and the back. Placed by its front floor corner (`anchor`);
+ * The library counter (public/library/counter-<md5 prefix>.svg, 349×285 units, shown at 0.9 × FURNITURE_SCALE) in
+ * the room's left corner. L-shaped, about 0.8 × 0.8 tiles, open towards the left wall and the back. Placed by its front floor corner (`anchor`);
  * sorted by its centre, half a tile further back.
  */
 const COUNTER = {
@@ -79,8 +84,8 @@ const COUNTER = {
   w: 349,
   h: 285,
   anchor: { x: 177.4, y: 283 },
-  scale: 0.9,
-  a: 1.05,
+  scale: 0.9 * FURNITURE_SCALE,
+  a: 0.85,
   b: 3.95,
 };
 
@@ -137,7 +142,7 @@ const LOUNGE_PROPS = [
 ];
 
 /**
- * Potted plants (public/library/plant-<design>-<md5 prefix>.svg, shown at 1×): 34 is tall grass (70×114 units),
+ * Potted plants (public/library/plant-<design>-<md5 prefix>.svg, shown at FURNITURE_SCALE in the study room): 34 is tall grass (70×114 units),
  * 35 a low bush (64×64). Anchor = centre of the pot's base. Along the walls and in free corners of the study room.
  */
 const TALL_PLANT = {
@@ -145,26 +150,26 @@ const TALL_PLANT = {
   w: 70,
   h: 114,
   anchor: { x: 38.7, y: 106 },
-  scale: 1,
+  scale: FURNITURE_SCALE,
 };
 const BUSH_PLANT = {
   src: "/library/plant-35-2ff6dbd7.svg",
   w: 64,
   h: 64,
   anchor: { x: 32.4, y: 56 },
-  scale: 1,
+  scale: FURNITURE_SCALE,
 };
 const PLANTS = [
-  { ...TALL_PLANT, a: 0.25, b: 0.25 },
-  { ...TALL_PLANT, a: 0.2, b: 1.55 },
-  { ...BUSH_PLANT, a: 0.2, b: 2.45 },
-  { ...TALL_PLANT, a: 3.9, b: 0.2 },
+  { ...TALL_PLANT, a: 0.2, b: 0.2 },
+  { ...TALL_PLANT, a: 0.15, b: 1.55 },
+  { ...BUSH_PLANT, a: 0.15, b: 2.45 },
+  { ...TALL_PLANT, a: 3.9, b: 0.15 },
 ];
 
 /** The seat sits behind its table's long side (smaller a), facing the viewer. */
-const SEAT_BACK = 0.42;
+const SEAT_BACK = 0.42 * FURNITURE_SCALE;
 /** Avatars sit at roughly table height above their floor point. */
-const SIT_LIFT = 50;
+const SIT_LIFT = 50 * FURNITURE_SCALE;
 
 const tableIndex = (seat: RoomSeat) => seat.y * 4 + seat.x;
 
@@ -339,9 +344,9 @@ function Shelf({ art, a, b }: (typeof SHELVES)[number]) {
       draggable={false}
       className="pointer-events-none absolute"
       style={{
-        left: `${((p.x - anchor.x) / ROOM.w) * 100}%`,
-        top: `${((p.y - anchor.y) / ROOM.h) * 100}%`,
-        width: `${(SHELF_SIZE.w / ROOM.w) * 100}%`,
+        left: `${((p.x - anchor.x * FURNITURE_SCALE) / ROOM.w) * 100}%`,
+        top: `${((p.y - anchor.y * FURNITURE_SCALE) / ROOM.h) * 100}%`,
+        width: `${((SHELF_SIZE.w * FURNITURE_SCALE) / ROOM.w) * 100}%`,
         height: "auto",
       }}
     />
@@ -383,7 +388,7 @@ function Seat({
   const floor = iso(seatFloor(seat).a, seatFloor(seat).b);
   const place = {
     ...toPct({ x: floor.x, y: floor.y - SIT_LIFT }),
-    width: "4.6%",
+    width: `${4.6 * FURNITURE_SCALE}%`,
     transform: "translate(-50%, -50%)",
   };
 
@@ -397,7 +402,7 @@ function Seat({
         <button
           aria-label={`Pick ${label}`}
           title={`Pick ${label.toLowerCase()}`}
-          className="flex size-full items-center justify-center rounded-full border-2 border-ink/70 bg-accent text-[2.4cqw] leading-none shadow-lg transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="flex size-full items-center justify-center rounded-full border-2 border-ink/70 bg-accent text-[1.8cqw] leading-none shadow-lg transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <span aria-hidden>+</span>
         </button>
@@ -441,7 +446,7 @@ function Seat({
       {seat.onBreak && (
         <span
           aria-hidden
-          className="absolute -top-1 -right-1 flex size-[45%] items-center justify-center rounded-full bg-panel text-[1.4cqw] leading-none shadow"
+          className="absolute -top-1 -right-1 flex size-[45%] items-center justify-center rounded-full bg-panel text-[1.05cqw] leading-none shadow"
         >
           ☕
         </span>
