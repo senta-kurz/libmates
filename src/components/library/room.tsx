@@ -32,16 +32,10 @@ const toPct = (p: { x: number; y: number }) => ({
  * One single-person table per seat, in rows of 3, 2 and 3 (the left corner belongs to the counter). Seat → table index y * 4 + x, matching the
  * seeded seats study-01 … study-08 (study-09 … 12 are retired).
  */
-const TABLES = [
-  { a: 1.2, b: 1.05 },
-  { a: 2.7, b: 1.05 },
-  { a: 4.2, b: 1.05 },
-  { a: 1.95, b: 2.2 },
-  { a: 3.45, b: 2.2 },
-  { a: 2.1, b: 3.3 },
-  { a: 3.3, b: 3.3 },
-  { a: 4.5, b: 3.3 },
-];
+// A tidy grid: two rows (b = 1.35, 2.75) of four tables, one tile apart along a.
+const TABLES = [1.35, 2.75].flatMap((b) =>
+  [1.5, 2.5, 3.5, 4.5].map((a) => ({ a, b })),
+);
 /**
  * public/library/table-<md5 prefix>.svg: 223×195 units in the room's isometry, shown at 1× with its own line width. ANCHOR = centre of its footprint between the two legs.
  */
