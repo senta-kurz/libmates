@@ -120,22 +120,13 @@ const LOUNGE_PROPS = [
     b: -0.6,
   },
   {
-    src: "/library/beanbag-25-6004d0ea.svg",
-    w: 70,
-    h: 72,
-    anchor: { x: 37.5, y: 57 },
-    scale: 1.25,
-    a: 2.8,
-    b: -1.8,
-  },
-  {
     src: "/library/beanbag-24-19b47e58.svg",
     w: 71,
     h: 71,
     anchor: { x: 32, y: 56 },
     scale: 1.25,
-    a: 2.85,
-    b: -1.25,
+    a: 2.8,
+    b: -1.8,
   },
   // A tall plant in the back corner, behind the sofa.
   {
