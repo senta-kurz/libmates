@@ -105,7 +105,7 @@ const SOFA = { w: 319, h: 262, scale: 0.75 * FURNITURE_SCALE };
 const GROUP_ROOM_CLIP = `polygon(0 0, 100% 0, 100% ${(207 / 1141) * 100}%, ${(1211.5 / 1524) * 100}% ${(415 / 1141) * 100}%, ${(1211.5 / 1524) * 100}% 100%, 0 100%)`;
 /** The group room's glass front wall (public/library/glass-<md5>.svg), drawn over the group room's contents. */
 const GLASS = {
-  src: "/library/glass-93e34e1c.svg",
+  src: "/library/glass-3050f372.svg",
   w: 305,
   h: 405,
   x: 909,
