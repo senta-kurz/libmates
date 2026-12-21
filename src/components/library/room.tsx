@@ -129,6 +129,16 @@ const LOUNGE_PROPS = [
     a: 2.75,
     b: -1.75,
   },
+  // A second one in front of the plant.
+  {
+    src: "/library/beanbag-24-19b47e58.svg",
+    w: 71,
+    h: 71,
+    anchor: { x: 32, y: 56 },
+    scale: 1.25 * FURNITURE_SCALE,
+    a: 2.42,
+    b: -1.55,
+  },
   // A tall plant in the back corner; the bean bag (above) sits against the window wall.
   {
     src: "/library/plant-34-362496b7.svg",
