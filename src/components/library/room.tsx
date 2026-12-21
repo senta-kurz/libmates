@@ -97,7 +97,7 @@ const COUNTER = {
  * the footprint (sofas).
  */
 /** Shown at 0.75× (about 1.1 × 0.47 tiles) so both fit the small room. */
-const SOFA = { w: 319, h: 262, scale: 0.75 };
+const SOFA = { w: 319, h: 262, scale: 0.75 * FURNITURE_SCALE };
 /**
  * Group room contents stay left of / above the solid wall at a = 4: its top edge runs from (1211.5, 415) to
  * (1511.5, 215) in room units (wall height 200).
@@ -117,7 +117,7 @@ const LOUNGE_PROPS = [
     src: "/library/sofa-30-c578a265.svg",
     ...SOFA,
     anchor: { x: 160.2, y: 154.6 },
-    a: 2.24,
+    a: 2.3,
     b: -0.6,
   },
   {
@@ -125,7 +125,7 @@ const LOUNGE_PROPS = [
     w: 71,
     h: 71,
     anchor: { x: 32, y: 56 },
-    scale: 1.25,
+    scale: 1.25 * FURNITURE_SCALE,
     a: 2.65,
     b: -1.45,
   },
@@ -135,9 +135,9 @@ const LOUNGE_PROPS = [
     w: 70,
     h: 114,
     anchor: { x: 38.7, y: 106 },
-    scale: 1,
-    a: 2.25,
-    b: -1.75,
+    scale: FURNITURE_SCALE,
+    a: 2.2,
+    b: -1.8,
   },
 ];
 
