@@ -122,6 +122,43 @@ const LOUNGE_PROPS = [
   },
   { src: "/library/beanbag-25-8db4069c.svg", ...BEANBAG, a: 3.25, b: -0.55 },
   { src: "/library/beanbag-24-80fbad8c.svg", ...BEANBAG, a: 2.75, b: -0.45 },
+  // A tall plant in the back corner, behind the sofa.
+  {
+    src: "/library/plant-34-362496b7.svg",
+    w: 70,
+    h: 114,
+    anchor: { x: 38.7, y: 106 },
+    scale: 1,
+    a: 2.25,
+    b: -1.75,
+  },
+];
+
+/**
+ * Potted plants (public/library/plant-<design>-<md5 prefix>.svg, shown at 1×): 34 is tall grass (70×114 units),
+ * 35 a low bush (64×64). Anchor = centre of the pot's base. Along the walls and in free corners of the study room.
+ */
+const TALL_PLANT = {
+  src: "/library/plant-34-362496b7.svg",
+  w: 70,
+  h: 114,
+  anchor: { x: 38.7, y: 106 },
+  scale: 1,
+};
+const BUSH_PLANT = {
+  src: "/library/plant-35-2ff6dbd7.svg",
+  w: 64,
+  h: 64,
+  anchor: { x: 32.4, y: 56 },
+  scale: 1,
+};
+const PLANTS = [
+  { ...TALL_PLANT, a: 0.25, b: 0.25 },
+  { ...TALL_PLANT, a: 0.2, b: 1.55 },
+  { ...BUSH_PLANT, a: 0.2, b: 2.45 },
+  { ...BUSH_PLANT, a: 2.3, b: 0.2 },
+  { ...TALL_PLANT, a: 3.9, b: 0.2 },
+  { ...BUSH_PLANT, a: 4.8, b: 2.25 },
 ];
 
 /** The seat sits behind its table's long side (smaller a), facing the viewer. */
@@ -154,6 +191,11 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
       inGroupRoom: true,
       key: `lounge-${i}`,
       node: <LoungeProp key={`lounge-${i}`} {...p} />,
+    })),
+    ...PLANTS.map((p, i) => ({
+      depth: p.a + p.b,
+      key: `plant-${i}`,
+      node: <LoungeProp key={`plant-${i}`} {...p} />,
     })),
     {
       depth: COUNTER.a + COUNTER.b - 1.1 * COUNTER.scale,
