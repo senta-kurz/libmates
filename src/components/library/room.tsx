@@ -95,8 +95,9 @@ const COUNTER = {
  * wall at a = 4 (GROUP_ROOM_CLIP), so they can stand behind it. Anchor = floor contact (bean bags) or the centre of
  * the footprint (sofas).
  */
-const BEANBAG = { w: 67, h: 65, anchor: { x: 33.5, y: 52 } };
-const SOFA = { w: 319, h: 262 };
+const BEANBAG = { w: 67, h: 65, anchor: { x: 33.5, y: 52 }, scale: 1 };
+/** Shown at 0.75× (about 1.1 × 0.47 tiles) so both fit the small room. */
+const SOFA = { w: 319, h: 262, scale: 0.75 };
 /**
  * Group room contents stay left of / above the solid wall at a = 4: its top edge runs from (1211.5, 415) to
  * (1511.5, 215) in room units (wall height 200).
@@ -111,25 +112,25 @@ const GLASS = {
   y: 213.5,
 };
 const LOUNGE_PROPS = [
-  // Sofa 30 runs along b behind the glass; sofa 31 runs along a against the windows (b = -2) and
-  // disappears behind the wall at a = 4.
+  // Sofa 30 runs along b behind the glass; sofa 31 runs along a against the windows (b = -2), its
+  // right end just behind the wall at a = 4.
   {
     src: "/library/sofa-30-c578a265.svg",
     ...SOFA,
     anchor: { x: 160.2, y: 154.6 },
-    a: 2.3,
-    b: -0.75,
+    a: 2.24,
+    b: -0.6,
   },
   {
     src: "/library/sofa-31-b4155294.svg",
     ...SOFA,
     anchor: { x: 158.8, y: 154.6 },
-    a: 3.33,
-    b: -1.67,
+    a: 2.6,
+    b: -1.76,
   },
-  { src: "/library/beanbag-26-b0ce3465.svg", ...BEANBAG, a: 2.95, b: -1.05 },
-  { src: "/library/beanbag-25-8db4069c.svg", ...BEANBAG, a: 3.3, b: -0.55 },
-  { src: "/library/beanbag-24-80fbad8c.svg", ...BEANBAG, a: 2.85, b: -0.3 },
+  { src: "/library/beanbag-26-b0ce3465.svg", ...BEANBAG, a: 2.9, b: -1.1 },
+  { src: "/library/beanbag-25-8db4069c.svg", ...BEANBAG, a: 3.25, b: -0.55 },
+  { src: "/library/beanbag-24-80fbad8c.svg", ...BEANBAG, a: 2.75, b: -0.45 },
 ];
 
 /** The seat sits behind its table's long side (smaller a), facing the viewer. */
@@ -270,6 +271,7 @@ function LoungeProp({
   w,
   h,
   anchor,
+  scale,
   a,
   b,
 }: (typeof LOUNGE_PROPS)[number]) {
@@ -283,9 +285,9 @@ function LoungeProp({
       draggable={false}
       className="pointer-events-none absolute"
       style={{
-        left: `${((p.x - anchor.x) / ROOM.w) * 100}%`,
-        top: `${((p.y - anchor.y) / ROOM.h) * 100}%`,
-        width: `${(w / ROOM.w) * 100}%`,
+        left: `${((p.x - anchor.x * scale) / ROOM.w) * 100}%`,
+        top: `${((p.y - anchor.y * scale) / ROOM.h) * 100}%`,
+        width: `${((w * scale) / ROOM.w) * 100}%`,
         height: "auto",
       }}
     />
