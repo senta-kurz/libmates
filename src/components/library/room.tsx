@@ -58,10 +58,10 @@ const TABLE_ART = {
  * the shelf's footprint in its SVG. Placed by that floor point.
  */
 const SHELF_ART = {
-  "20": { src: "/library/shelf-20-70c102a9.svg", anchor: { x: 79, y: 212.5 } },
-  "21": { src: "/library/shelf-21-e9f97c43.svg", anchor: { x: 81, y: 212.5 } },
+  "20": { src: "/library/shelf-20-15d67a51.svg", anchor: { x: 79, y: 212.5 } },
+  "21": { src: "/library/shelf-21-ca449b09.svg", anchor: { x: 81, y: 212.5 } },
   "22": {
-    src: "/library/shelf-22-1cdd7800.svg",
+    src: "/library/shelf-22-f5812956.svg",
     anchor: { x: 76.5, y: 212.5 },
   },
 } as const;
