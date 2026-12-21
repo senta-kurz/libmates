@@ -90,12 +90,18 @@ const COUNTER = {
 
 /**
  * Furniture in the glass group room (public/library/<name>-<design>-<md5 prefix>.svg, shown at 1×): bean bags
- * (67×65 units) and sofas (105×87). Its floor is a ∈ [2, 4], b ∈ [-2, 0]; things there are drawn before the glass
- * front wall (GLASS), so they show through it. Avoid the back right part, which the solid wall at a = 4 hides.
- * Anchor = floor contact (bean bags) or the centre of the footprint (sofas).
+ * (67×65 units) and sofas (319×262, about 1.47 × 0.63 tiles). Its floor is a ∈ [2, 4], b ∈ [-2, 0]; things there
+ * are drawn before the glass front wall (GLASS), so they show through it, and clipped at the top edge of the solid
+ * wall at a = 4 (GROUP_ROOM_CLIP), so they can stand behind it. Anchor = floor contact (bean bags) or the centre of
+ * the footprint (sofas).
  */
 const BEANBAG = { w: 67, h: 65, anchor: { x: 33.5, y: 52 } };
-const SOFA = { w: 105, h: 87 };
+const SOFA = { w: 319, h: 262 };
+/**
+ * Group room contents stay left of / above the solid wall at a = 4: its top edge runs from (1211.5, 415) to
+ * (1511.5, 215) in room units (wall height 200).
+ */
+const GROUP_ROOM_CLIP = `polygon(0 0, 100% 0, 100% ${(207 / 1141) * 100}%, ${(1211.5 / 1524) * 100}% ${(415 / 1141) * 100}%, ${(1211.5 / 1524) * 100}% 100%, 0 100%)`;
 /** The group room's glass front wall (public/library/glass-<md5>.svg), drawn over the group room's contents. */
 const GLASS = {
   src: "/library/glass-93e34e1c.svg",
@@ -105,24 +111,25 @@ const GLASS = {
   y: 213.5,
 };
 const LOUNGE_PROPS = [
-  // Sofa 30 runs along b, back against the left wall (a = 2); sofa 31 runs along a, back against the windows (b = -2).
+  // Sofa 30 runs along b behind the glass; sofa 31 runs along a against the windows (b = -2) and
+  // disappears behind the wall at a = 4.
   {
-    src: "/library/sofa-30-ccb79299.svg",
+    src: "/library/sofa-30-c578a265.svg",
     ...SOFA,
-    anchor: { x: 52.9, y: 51.3 },
-    a: 2.15,
-    b: -1.25,
+    anchor: { x: 160.2, y: 154.6 },
+    a: 2.3,
+    b: -0.75,
   },
   {
-    src: "/library/sofa-31-05346301.svg",
+    src: "/library/sofa-31-b4155294.svg",
     ...SOFA,
-    anchor: { x: 52.1, y: 51.3 },
-    a: 2.75,
-    b: -1.85,
+    anchor: { x: 158.8, y: 154.6 },
+    a: 3.33,
+    b: -1.67,
   },
-  { src: "/library/beanbag-26-b0ce3465.svg", ...BEANBAG, a: 2.6, b: -1.2 },
-  { src: "/library/beanbag-25-8db4069c.svg", ...BEANBAG, a: 2.5, b: -0.45 },
-  { src: "/library/beanbag-24-80fbad8c.svg", ...BEANBAG, a: 3.25, b: -0.5 },
+  { src: "/library/beanbag-26-b0ce3465.svg", ...BEANBAG, a: 2.95, b: -1.05 },
+  { src: "/library/beanbag-25-8db4069c.svg", ...BEANBAG, a: 3.3, b: -0.55 },
+  { src: "/library/beanbag-24-80fbad8c.svg", ...BEANBAG, a: 2.85, b: -0.3 },
 ];
 
 /** The seat sits behind its table's long side (smaller a), facing the viewer. */
@@ -201,7 +208,12 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
         className="absolute inset-0 size-full"
       />
 
-      {drawables.filter((d) => d.inGroupRoom).map((d) => d.node)}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ clipPath: GROUP_ROOM_CLIP }}
+      >
+        {drawables.filter((d) => d.inGroupRoom).map((d) => d.node)}
+      </div>
       <Image
         src={GLASS.src}
         alt=""
