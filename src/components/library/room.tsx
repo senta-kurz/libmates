@@ -90,12 +90,11 @@ const COUNTER = {
 
 /**
  * Furniture in the glass group room (public/library/<name>-<design>-<md5 prefix>.svg, shown at 1×): bean bags
- * (67×65 units) and sofas (319×262, about 1.47 × 0.63 tiles). Its floor is a ∈ [2, 4], b ∈ [-2, 0]; things there
+ * (about 70×72 units) and sofas (319×262, about 1.47 × 0.63 tiles). Its floor is a ∈ [2, 4], b ∈ [-2, 0]; things there
  * are drawn before the glass front wall (GLASS), so they show through it, and clipped at the top edge of the solid
  * wall at a = 4 (GROUP_ROOM_CLIP), so they can stand behind it. Anchor = floor contact (bean bags) or the centre of
  * the footprint (sofas).
  */
-const BEANBAG = { w: 67, h: 65, anchor: { x: 33.5, y: 52 }, scale: 1 };
 /** Shown at 0.75× (about 1.1 × 0.47 tiles) so both fit the small room. */
 const SOFA = { w: 319, h: 262, scale: 0.75 };
 /**
@@ -120,8 +119,24 @@ const LOUNGE_PROPS = [
     a: 2.24,
     b: -0.6,
   },
-  { src: "/library/beanbag-25-8db4069c.svg", ...BEANBAG, a: 3.25, b: -0.55 },
-  { src: "/library/beanbag-24-80fbad8c.svg", ...BEANBAG, a: 2.75, b: -0.45 },
+  {
+    src: "/library/beanbag-25-6004d0ea.svg",
+    w: 70,
+    h: 72,
+    anchor: { x: 37.5, y: 57 },
+    scale: 1,
+    a: 3.25,
+    b: -0.55,
+  },
+  {
+    src: "/library/beanbag-24-19b47e58.svg",
+    w: 71,
+    h: 71,
+    anchor: { x: 32, y: 56 },
+    scale: 1,
+    a: 2.75,
+    b: -0.45,
+  },
   // A tall plant in the back corner, behind the sofa.
   {
     src: "/library/plant-34-362496b7.svg",
