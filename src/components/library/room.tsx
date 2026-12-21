@@ -156,9 +156,7 @@ const PLANTS = [
   { ...TALL_PLANT, a: 0.25, b: 0.25 },
   { ...TALL_PLANT, a: 0.2, b: 1.55 },
   { ...BUSH_PLANT, a: 0.2, b: 2.45 },
-  { ...BUSH_PLANT, a: 2.3, b: 0.2 },
   { ...TALL_PLANT, a: 3.9, b: 0.2 },
-  { ...BUSH_PLANT, a: 4.8, b: 2.25 },
 ];
 
 /** The seat sits behind its table's long side (smaller a), facing the viewer. */
