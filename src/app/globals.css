@@ -2,7 +2,7 @@
 
 /* Design tokens: see CLAUDE.md "Farbpalette". Panels look the same in day and night mode. */
 @theme inline {
-  --font-sans: var(--font-pixel), monospace;
+  --font-sans: var(--font-digits), var(--font-pixel), monospace;
 
   --color-panel: #e0f4f5;
   --color-panel-active: #cdebed;

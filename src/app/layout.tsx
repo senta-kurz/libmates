@@ -1,12 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Tiny5 } from "next/font/google";
+import { Pixelify_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-// Tiny5: pixel font like the mockups, with clearly drawn digits (Pixelify Sans' 5 read like an S).
-const pixel = Tiny5({
+const pixel = Pixelify_Sans({
   variable: "--font-pixel",
-  weight: "400",
   subsets: ["latin", "latin-ext"],
+});
+
+/**
+ * Digits only (unicode-range 0-9) from Tiny5, because Pixelify Sans draws its 5 like an S. size-adjust matches
+ * Tiny5's digit height (cap height 0.625 em) to Pixelify's (0.7 em). Font: SIL OFL, see fonts/Tiny5-OFL.txt.
+ * No fallback face: it would have no unicode-range and catch the letters before Pixelify.
+ */
+const digits = localFont({
+  src: "./fonts/tiny5.woff2",
+  variable: "--font-digits",
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: [],
+  declarations: [
+    { prop: "unicode-range", value: "U+0030-0039" },
+    { prop: "size-adjust", value: "112%" },
+  ],
 });
 
 export const metadata: Metadata = {
@@ -21,7 +37,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${pixel.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${digits.variable} ${pixel.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col">
         <a
           href="#main"
