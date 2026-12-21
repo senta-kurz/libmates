@@ -112,8 +112,7 @@ const GLASS = {
   y: 213.5,
 };
 const LOUNGE_PROPS = [
-  // Sofa 30 runs along b behind the glass; sofa 31 runs along a against the windows (b = -2), its
-  // right end just behind the wall at a = 4.
+  // Sofa 30 runs along b behind the glass.
   {
     src: "/library/sofa-30-c578a265.svg",
     ...SOFA,
@@ -121,14 +120,6 @@ const LOUNGE_PROPS = [
     a: 2.24,
     b: -0.6,
   },
-  {
-    src: "/library/sofa-31-b4155294.svg",
-    ...SOFA,
-    anchor: { x: 158.8, y: 154.6 },
-    a: 2.6,
-    b: -1.76,
-  },
-  { src: "/library/beanbag-26-b0ce3465.svg", ...BEANBAG, a: 2.9, b: -1.1 },
   { src: "/library/beanbag-25-8db4069c.svg", ...BEANBAG, a: 3.25, b: -0.55 },
   { src: "/library/beanbag-24-80fbad8c.svg", ...BEANBAG, a: 2.75, b: -0.45 },
 ];
