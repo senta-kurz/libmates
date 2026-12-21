@@ -112,13 +112,13 @@ const GLASS = {
   y: 213.5,
 };
 const LOUNGE_PROPS = [
-  // Sofa 30 runs along b behind the glass.
+  // Sofa 30 against the left wall (a = 2), along b.
   {
     src: "/library/sofa-30-c578a265.svg",
     ...SOFA,
     anchor: { x: 160.2, y: 154.6 },
-    a: 2.3,
-    b: -0.6,
+    a: 2.17,
+    b: -0.75,
   },
   {
     src: "/library/beanbag-24-19b47e58.svg",
@@ -126,18 +126,18 @@ const LOUNGE_PROPS = [
     h: 71,
     anchor: { x: 32, y: 56 },
     scale: 1.25 * FURNITURE_SCALE,
-    a: 2.65,
-    b: -1.45,
+    a: 2.75,
+    b: -1.75,
   },
-  // A tall plant in the back corner, behind the sofa.
+  // A tall plant in the back corner; the bean bag (above) sits against the window wall.
   {
     src: "/library/plant-34-362496b7.svg",
     w: 70,
     h: 114,
     anchor: { x: 38.7, y: 106 },
     scale: FURNITURE_SCALE,
-    a: 2.2,
-    b: -1.8,
+    a: 2.12,
+    b: -1.88,
   },
 ];
 
@@ -178,6 +178,9 @@ function seatFloor(seat: RoomSeat) {
   return { a: t.a - SEAT_BACK, b: t.b };
 }
 
+/** Added to a seat's depth so seats sort after every piece of furniture. */
+const SEATS_ON_TOP = 1000;
+
 type Drawable = {
   depth: number;
   key: string;
@@ -187,7 +190,8 @@ type Drawable = {
 
 /**
  * The library (design/library-night.jpg): room artwork with study tables and seats on its floor.
- * Tables and seats are drawn back to front (by a + b), so a table hides only what stands behind it.
+ * Furniture is drawn back to front (by a + b), so a table hides only what stands behind it. Seats come last, in
+ * front of all furniture, so avatars and "+" buttons are never covered.
  */
 export function Room({ seats, meId, friendIds }: RoomProps) {
   const drawables: Drawable[] = [
@@ -228,7 +232,7 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
       .map((s) => {
         const f = seatFloor(s);
         return {
-          depth: f.a + f.b,
+          depth: SEATS_ON_TOP + f.a + f.b,
           key: s.id,
           node: <Seat key={s.id} seat={s} meId={meId} friendIds={friendIds} />,
         };
