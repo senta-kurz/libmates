@@ -106,7 +106,7 @@ libmates/
 ### UI-Elemente (ausserhalb des Lernraums)
 - Abgerundete Ecken (border-radius: 12px-16px)
 - Weiche Schatten, keine harten Kanten
-- Schriftart: **Pixel-Font** wie in den Mockups, fuer alle UI-Texte (Logo, Ueberschriften, Body, Chat). Umsetzung: `Pixelify Sans` via `next/font/google`, Fallback `monospace`. Mindestgroesse 14px fuer Lesbarkeit
+- Schriftart: **Pixel-Font** wie in den Mockups, fuer alle UI-Texte (Logo, Ueberschriften, Body, Chat). Umsetzung: `Tiny5` via `next/font/google` (statt Pixelify Sans, dessen 5 wie ein S aussah), Fallback `monospace`. Mindestgroesse 14px fuer Lesbarkeit
 - Panels: helles Teal (siehe Farbpalette), schweben ueber dem Raum-Artwork
 - Buttons: pill-shaped, sanfte Hover-Animationen
 - Icons: Rounded/Outlined Stil (z.B. Lucide Icons)

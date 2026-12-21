@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Pixelify_Sans } from "next/font/google";
+import { Tiny5 } from "next/font/google";
 import "./globals.css";
 
-const pixelify = Pixelify_Sans({
+// Tiny5: pixel font like the mockups, with clearly drawn digits (Pixelify Sans' 5 read like an S).
+const pixel = Tiny5({
   variable: "--font-pixel",
-  subsets: ["latin"],
+  weight: "400",
+  subsets: ["latin", "latin-ext"],
 });
 
 export const metadata: Metadata = {
@@ -19,7 +21,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${pixelify.variable} h-full antialiased`}>
+    <html lang="en" className={`${pixel.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <a
           href="#main"
