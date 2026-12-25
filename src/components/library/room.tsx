@@ -103,6 +103,20 @@ const SOFA = { w: 319, h: 262, scale: 0.75 * FURNITURE_SCALE };
  * (1511.5, 215) in room units (wall height 200).
  */
 const GROUP_ROOM_CLIP = `polygon(0 0, 100% 0, 100% ${(207 / 1141) * 100}%, ${(1211.5 / 1524) * 100}% ${(415 / 1141) * 100}%, ${(1211.5 / 1524) * 100}% 100%, 0 100%)`;
+/**
+ * Campus around the building (user artwork, 1344×831 px), in room units: top-left corner and size. Fitted so the
+ * image's empty (formerly red) area lies under the room's floor: 0.5067 image px per room unit.
+ */
+const CAMPUS = {
+  src: "/library/campus-42f63e8b.svg",
+  x: -503.4,
+  y: -338.4,
+  w: 2652.5,
+  h: 1640.1,
+};
+/** The campus lawn colour, which also fills the page beyond the image's edges. */
+const LAWN = "#B5C267";
+
 /** The group room's glass front wall (public/library/glass-<md5>.svg), drawn over the group room's contents. */
 const GLASS = {
   src: "/library/glass-3050f372.svg",
@@ -251,6 +265,39 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
 
   return (
     <div className="@container absolute inset-0">
+      {/* Lawn beyond the campus image, so tall or wide screens never show the page background around it. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -inset-[300%]"
+        style={{ backgroundColor: LAWN }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute"
+        style={{
+          left: `${(CAMPUS.x / ROOM.w) * 100}%`,
+          top: `${(CAMPUS.y / ROOM.h) * 100}%`,
+          width: `${(CAMPUS.w / ROOM.w) * 100}%`,
+          height: `${(CAMPUS.h / ROOM.h) * 100}%`,
+        }}
+      >
+        <Image
+          src={CAMPUS.src}
+          alt=""
+          width={1344}
+          height={831}
+          preload
+          draggable={false}
+          className="absolute inset-0 size-full max-w-none"
+        />
+        {/* Soft fade from the image's cut-off edges into the plain lawn. */}
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `linear-gradient(to right, ${LAWN}, transparent 3%, transparent 97%, ${LAWN}), linear-gradient(to bottom, ${LAWN}, transparent 5%, transparent 95%, ${LAWN})`,
+          }}
+        />
+      </div>
       <Image
         src="/library/room-29ff78f9.svg"
         alt=""
