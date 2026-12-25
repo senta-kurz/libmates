@@ -13,7 +13,7 @@ import { AppHeader } from "@/components/app-header";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Heartbeat } from "@/components/library/heartbeat";
 import { ReplaceUrl } from "@/components/replace-url";
-import { ROOM, Room } from "@/components/library/room";
+import { CAMPUS_BOUNDS, ROOM, Room } from "@/components/library/room";
 import { ZoomableStage } from "@/components/library/zoomable-stage";
 import { NudgeToasts } from "@/components/social/nudge-toasts";
 import { SessionTimer } from "@/components/library/session-timer";
@@ -95,6 +95,7 @@ async function LibraryContent({
 
       <ZoomableStage
         ratio={ROOM.w / ROOM.h}
+        bounds={CAMPUS_BOUNDS}
         label="Library room: scroll or pinch to zoom, drag to move"
       >
         <Room seats={roomSeats} meId={userId} friendIds={friendIds} />

@@ -116,6 +116,22 @@ const CAMPUS = {
 };
 /** The campus lawn colour, which also fills the page beyond the image's edges. */
 const LAWN = "#B5C267";
+/** Width of the fade from the image's cut-off edges into the plain lawn, in room units. */
+const CAMPUS_FADE = 10;
+/** The same fade in % of the image's width and height. */
+const fadeX = (CAMPUS_FADE / CAMPUS.w) * 100;
+const fadeY = (CAMPUS_FADE / CAMPUS.h) * 100;
+/**
+ * How far the room view may be moved: the campus image minus its faded edge, as fractions of the room's size
+ * (left/top below 0, right/bottom above 1). Panning stops there, so the fade only shows where the image is
+ * smaller than the screen (tall phone screens).
+ */
+export const CAMPUS_BOUNDS = {
+  left: (CAMPUS.x + CAMPUS_FADE) / ROOM.w,
+  top: (CAMPUS.y + CAMPUS_FADE) / ROOM.h,
+  right: (CAMPUS.x + CAMPUS.w - CAMPUS_FADE) / ROOM.w,
+  bottom: (CAMPUS.y + CAMPUS.h - CAMPUS_FADE) / ROOM.h,
+};
 
 /** The group room's glass front wall (public/library/glass-<md5>.svg), drawn over the group room's contents. */
 const GLASS = {
@@ -294,7 +310,7 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
         <div
           className="absolute inset-0"
           style={{
-            backgroundImage: `linear-gradient(to right, ${LAWN}, transparent 3%, transparent 97%, ${LAWN}), linear-gradient(to bottom, ${LAWN}, transparent 5%, transparent 95%, ${LAWN})`,
+            backgroundImage: `linear-gradient(to right, ${LAWN}, transparent ${fadeX}%, transparent ${100 - fadeX}%, ${LAWN}), linear-gradient(to bottom, ${LAWN}, transparent ${fadeY}%, transparent ${100 - fadeY}%, ${LAWN})`,
           }}
         />
       </div>

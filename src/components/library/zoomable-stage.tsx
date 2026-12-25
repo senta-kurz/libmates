@@ -18,14 +18,51 @@ const DRAG_THRESHOLD_PX = 4;
 
 type View = { s: number; x: number; y: number };
 type Size = { w: number; h: number };
+/** The area that may be shown, as fractions of the stage's size (e.g. left -0.3 = 30 % beyond its left edge). */
+export type StageBounds = {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+};
+type Limits = { ratio: number; bounds: StageBounds };
 
-/** Keep the zoom within limits and the scaled content covering the whole viewport (no empty edges). */
-function clampView(v: View, size: Size): View {
+const STAGE_ONLY: StageBounds = { left: 0, top: 0, right: 1, bottom: 1 };
+
+/** Offset along one axis: keep [lo, hi] covering the viewport, or centre it when it is smaller than the viewport. */
+function clampAxis(offset: number, lo: number, hi: number, viewport: number) {
+  if (hi - lo < viewport) return viewport / 2 - (lo + hi) / 2;
+  return Math.min(-lo, Math.max(viewport - hi, offset));
+}
+
+/**
+ * Keep the zoom within limits and the view inside the bounds (never past their edges). Fully zoomed out the
+ * view stays put on the whole stage; it only moves once zoomed in.
+ */
+function clampView(v: View, size: Size, { ratio, bounds }: Limits): View {
   const s = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v.s));
+  const fixed = s <= MIN_ZOOM + 0.001;
+  // Where the stage sits inside the zoomed box (fitted and centred, see the markup below).
+  const boxW = size.w * s;
+  const boxH = size.h * s;
+  const w = Math.min(boxW, boxH * ratio);
+  const h = w / ratio;
+  const left = (boxW - w) / 2;
+  const top = (boxH - h) / 2;
   return {
     s,
-    x: Math.min(0, Math.max(size.w * (1 - s), v.x)),
-    y: Math.min(0, Math.max(size.h * (1 - s), v.y)),
+    x: clampAxis(
+      fixed ? 0 : v.x,
+      left + bounds.left * w,
+      left + bounds.right * w,
+      size.w,
+    ),
+    y: clampAxis(
+      fixed ? 0 : v.y,
+      top + bounds.top * h,
+      top + bounds.bottom * h,
+      size.h,
+    ),
   };
 }
 
@@ -36,14 +73,21 @@ function zoomAround(
   qx: number,
   qy: number,
   size: Size,
+  limits: Limits,
 ): View {
   const s = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v.s * factor));
   const k = s / v.s;
-  return clampView({ s, x: qx - (qx - v.x) * k, y: qy - (qy - v.y) * k }, size);
+  return clampView(
+    { s, x: qx - (qx - v.x) * k, y: qy - (qy - v.y) * k },
+    size,
+    limits,
+  );
 }
 
 /**
  * Fills the space it gets and shows `children` (a stage with the given aspect ratio) fitted inside.
+ * `bounds` is how far around the stage the view may be moved (default: the stage itself), e.g. a background
+ * that reaches beyond it.
  * The page itself never scrolls (it must be `overflow-hidden`; the zoomed stage spills over to the window edge):
  * mouse wheel / trackpad pinch / two-finger pinch zoom (1×–2.5×), dragging pans
  * while zoomed, and the +/−/fit buttons do the same for keyboard users. Zooming resizes the stage (layout), so
@@ -52,13 +96,20 @@ function zoomAround(
  */
 export function ZoomableStage({
   ratio,
+  bounds = STAGE_ONLY,
   label,
   children,
 }: {
   ratio: number;
+  bounds?: StageBounds;
   label: string;
   children: ReactNode;
 }) {
+  // Read by the event handlers set up once below.
+  const limits = useRef<Limits>({ ratio, bounds });
+  useEffect(() => {
+    limits.current = { ratio, bounds };
+  }, [ratio, bounds]);
   const viewport = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 });
   const [panning, setPanning] = useState(false);
@@ -90,10 +141,14 @@ export function ZoomableStage({
       // Trackpad pinch arrives as a wheel event with ctrlKey and small deltas.
       const factor = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));
       setView((v) =>
-        zoomAround(v, factor, e.clientX - r.left, e.clientY - r.top, {
-          w: r.width,
-          h: r.height,
-        }),
+        zoomAround(
+          v,
+          factor,
+          e.clientX - r.left,
+          e.clientY - r.top,
+          { w: r.width, h: r.height },
+          limits.current,
+        ),
       );
     };
     el.addEventListener("wheel", onWheel, { passive: false });
@@ -105,7 +160,7 @@ export function ZoomableStage({
     const el = viewport.current;
     if (!el) return;
     const observer = new ResizeObserver(() =>
-      setView((v) => clampView(v, size())),
+      setView((v) => clampView(v, size(), limits.current)),
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -145,10 +200,18 @@ export function ZoomableStage({
         const dx = (next.x - prev.x) / 2;
         const dy = (next.y - prev.y) / 2;
         setView((v) => {
-          const zoomed = zoomAround(v, factor, mid.x, mid.y, size());
+          const zoomed = zoomAround(
+            v,
+            factor,
+            mid.x,
+            mid.y,
+            size(),
+            limits.current,
+          );
           return clampView(
             { ...zoomed, x: zoomed.x + dx, y: zoomed.y + dy },
             size(),
+            limits.current,
           );
         });
       }
@@ -172,6 +235,7 @@ export function ZoomableStage({
       clampView(
         { ...v, x: v.x + next.x - prev.x, y: v.y + next.y - prev.y },
         size(),
+        limits.current,
       ),
     );
   }
@@ -195,7 +259,9 @@ export function ZoomableStage({
 
   function zoomButton(factor: number) {
     const sz = size();
-    setView((v) => zoomAround(v, factor, sz.w / 2, sz.h / 2, sz));
+    setView((v) =>
+      zoomAround(v, factor, sz.w / 2, sz.h / 2, sz, limits.current),
+    );
   }
 
   const zoomed = view.s > MIN_ZOOM + 0.001;
@@ -266,7 +332,9 @@ export function ZoomableStage({
           aria-label="Show the whole room"
           title="Show the whole room"
           disabled={!zoomed}
-          onClick={() => setView({ s: 1, x: 0, y: 0 })}
+          onClick={() =>
+            setView(clampView({ s: 1, x: 0, y: 0 }, size(), limits.current))
+          }
           className={`${buttonClass} text-base`}
         >
           ⤢
