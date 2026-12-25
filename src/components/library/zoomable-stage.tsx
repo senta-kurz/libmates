@@ -17,7 +17,31 @@ const BUTTON_STEP = 1.4;
 const DRAG_THRESHOLD_PX = 4;
 
 type View = { s: number; x: number; y: number };
-type Size = { w: number; h: number };
+/**
+ * The viewport's size, plus the window around it in viewport coordinates (l/t ≤ 0, r ≥ w, b ≥ h): the zoomed
+ * stage spills over to the window edge, so that is the area the bounds have to fill.
+ */
+type Size = {
+  w: number;
+  h: number;
+  window: { l: number; t: number; r: number; b: number };
+};
+
+function measure(el: HTMLElement | null): Size {
+  const r = el?.getBoundingClientRect();
+  if (!r) return { w: 0, h: 0, window: { l: 0, t: 0, r: 0, b: 0 } };
+  const root = document.documentElement;
+  return {
+    w: r.width,
+    h: r.height,
+    window: {
+      l: Math.min(0, -r.left),
+      t: Math.min(0, -r.top),
+      r: Math.max(r.width, root.clientWidth - r.left),
+      b: Math.max(r.height, root.clientHeight - r.top),
+    },
+  };
+}
 /** The area that may be shown, as fractions of the stage's size (e.g. left -0.3 = 30 % beyond its left edge). */
 export type StageBounds = {
   left: number;
@@ -29,21 +53,22 @@ type Limits = { ratio: number; bounds: StageBounds };
 
 const STAGE_ONLY: StageBounds = { left: 0, top: 0, right: 1, bottom: 1 };
 
-/** Smallest zoom at which the bounds fill the whole viewport (never below MIN_ZOOM), and the largest zoom. */
+/** Smallest zoom at which the bounds fill the whole window (never below MIN_ZOOM), and the largest zoom. */
 function zoomRange(size: Size, { ratio, bounds }: Limits) {
   // At zoom 1 the stage is fitted into the viewport: this wide.
   const w1 = Math.min(size.w, size.h * ratio);
   if (w1 <= 0) return { min: MIN_ZOOM, max: MAX_ZOOM };
+  const win = size.window;
   const min = Math.max(
     MIN_ZOOM,
-    size.w / (w1 * (bounds.right - bounds.left)),
-    (size.h * ratio) / (w1 * (bounds.bottom - bounds.top)),
+    (win.r - win.l) / (w1 * (bounds.right - bounds.left)),
+    ((win.b - win.t) * ratio) / (w1 * (bounds.bottom - bounds.top)),
   );
   return { min, max: Math.max(MAX_ZOOM, min) };
 }
 
 /**
- * Keep the zoom within limits and the view inside the bounds, which always fill the viewport (nothing beyond
+ * Keep the zoom within limits and the view inside the bounds, which always fill the window (nothing beyond
  * their edges ever shows). Fully zoomed out the view stays centred; it only moves once zoomed in.
  */
 function clampView(v: View, size: Size, limits: Limits): View {
@@ -58,21 +83,41 @@ function clampView(v: View, size: Size, limits: Limits): View {
   const h = w / ratio;
   const left = (boxW - w) / 2;
   const top = (boxH - h) / 2;
+  // Offset along one axis: [lo, hi] (the bounds inside the box) must reach from winLo to winHi.
   const axis = (
     offset: number,
     lo: number,
     hi: number,
+    winLo: number,
+    winHi: number,
     viewport: number,
     box: number,
   ) =>
     Math.min(
-      -lo,
-      Math.max(viewport - hi, fixed ? (viewport - box) / 2 : offset),
+      winLo - lo,
+      Math.max(winHi - hi, fixed ? (viewport - box) / 2 : offset),
     );
+  const win = size.window;
   return {
     s,
-    x: axis(v.x, left + bounds.left * w, left + bounds.right * w, size.w, boxW),
-    y: axis(v.y, top + bounds.top * h, top + bounds.bottom * h, size.h, boxH),
+    x: axis(
+      v.x,
+      left + bounds.left * w,
+      left + bounds.right * w,
+      win.l,
+      win.r,
+      size.w,
+      boxW,
+    ),
+    y: axis(
+      v.y,
+      top + bounds.top * h,
+      top + bounds.bottom * h,
+      win.t,
+      win.b,
+      size.h,
+      boxH,
+    ),
   };
 }
 
@@ -139,10 +184,7 @@ export function ZoomableStage({
   });
   const suppressClick = useRef(false);
 
-  const size = (): Size => {
-    const r = viewport.current?.getBoundingClientRect();
-    return { w: r?.width ?? 0, h: r?.height ?? 0 };
-  };
+  const size = (): Size => measure(viewport.current);
 
   // Wheel needs a non-passive listener so the page doesn't scroll or zoom instead.
   useEffect(() => {
@@ -159,7 +201,7 @@ export function ZoomableStage({
           factor,
           e.clientX - r.left,
           e.clientY - r.top,
-          { w: r.width, h: r.height },
+          measure(el),
           limits.current,
         ),
       );
