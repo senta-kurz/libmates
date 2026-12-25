@@ -29,19 +29,28 @@ type Limits = { ratio: number; bounds: StageBounds };
 
 const STAGE_ONLY: StageBounds = { left: 0, top: 0, right: 1, bottom: 1 };
 
-/** Offset along one axis: keep [lo, hi] covering the viewport, or centre it when it is smaller than the viewport. */
-function clampAxis(offset: number, lo: number, hi: number, viewport: number) {
-  if (hi - lo < viewport) return viewport / 2 - (lo + hi) / 2;
-  return Math.min(-lo, Math.max(viewport - hi, offset));
+/** Smallest zoom at which the bounds fill the whole viewport (never below MIN_ZOOM), and the largest zoom. */
+function zoomRange(size: Size, { ratio, bounds }: Limits) {
+  // At zoom 1 the stage is fitted into the viewport: this wide.
+  const w1 = Math.min(size.w, size.h * ratio);
+  if (w1 <= 0) return { min: MIN_ZOOM, max: MAX_ZOOM };
+  const min = Math.max(
+    MIN_ZOOM,
+    size.w / (w1 * (bounds.right - bounds.left)),
+    (size.h * ratio) / (w1 * (bounds.bottom - bounds.top)),
+  );
+  return { min, max: Math.max(MAX_ZOOM, min) };
 }
 
 /**
- * Keep the zoom within limits and the view inside the bounds (never past their edges). Fully zoomed out the
- * view stays put on the whole stage; it only moves once zoomed in.
+ * Keep the zoom within limits and the view inside the bounds, which always fill the viewport (nothing beyond
+ * their edges ever shows). Fully zoomed out the view stays centred; it only moves once zoomed in.
  */
-function clampView(v: View, size: Size, { ratio, bounds }: Limits): View {
-  const s = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v.s));
-  const fixed = s <= MIN_ZOOM + 0.001;
+function clampView(v: View, size: Size, limits: Limits): View {
+  const { ratio, bounds } = limits;
+  const range = zoomRange(size, limits);
+  const s = Math.min(range.max, Math.max(range.min, v.s));
+  const fixed = s <= range.min + 0.001;
   // Where the stage sits inside the zoomed box (fitted and centred, see the markup below).
   const boxW = size.w * s;
   const boxH = size.h * s;
@@ -49,20 +58,21 @@ function clampView(v: View, size: Size, { ratio, bounds }: Limits): View {
   const h = w / ratio;
   const left = (boxW - w) / 2;
   const top = (boxH - h) / 2;
+  const axis = (
+    offset: number,
+    lo: number,
+    hi: number,
+    viewport: number,
+    box: number,
+  ) =>
+    Math.min(
+      -lo,
+      Math.max(viewport - hi, fixed ? (viewport - box) / 2 : offset),
+    );
   return {
     s,
-    x: clampAxis(
-      fixed ? 0 : v.x,
-      left + bounds.left * w,
-      left + bounds.right * w,
-      size.w,
-    ),
-    y: clampAxis(
-      fixed ? 0 : v.y,
-      top + bounds.top * h,
-      top + bounds.bottom * h,
-      size.h,
-    ),
+    x: axis(v.x, left + bounds.left * w, left + bounds.right * w, size.w, boxW),
+    y: axis(v.y, top + bounds.top * h, top + bounds.bottom * h, size.h, boxH),
   };
 }
 
@@ -75,7 +85,8 @@ function zoomAround(
   size: Size,
   limits: Limits,
 ): View {
-  const s = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v.s * factor));
+  const range = zoomRange(size, limits);
+  const s = Math.min(range.max, Math.max(range.min, v.s * factor));
   const k = s / v.s;
   return clampView(
     { s, x: qx - (qx - v.x) * k, y: qy - (qy - v.y) * k },
@@ -86,10 +97,11 @@ function zoomAround(
 
 /**
  * Fills the space it gets and shows `children` (a stage with the given aspect ratio) fitted inside.
- * `bounds` is how far around the stage the view may be moved (default: the stage itself), e.g. a background
- * that reaches beyond it.
+ * `bounds` is the area around the stage that may be shown (default: the stage itself), e.g. a background
+ * that reaches beyond it. It always fills the viewport: where it is too small for the screen at zoom 1 (tall
+ * phones, very wide windows) the view starts zoomed in just enough.
  * The page itself never scrolls (it must be `overflow-hidden`; the zoomed stage spills over to the window edge):
- * mouse wheel / trackpad pinch / two-finger pinch zoom (1×–2.5×), dragging pans
+ * mouse wheel / trackpad pinch / two-finger pinch zoom (up to 2.5×), dragging pans
  * while zoomed, and the +/−/fit buttons do the same for keyboard users. Zooming resizes the stage (layout), so
  * the SVG artwork is drawn sharp at every zoom level instead of a scaled-up bitmap; panning only changes
  * `transform`, so moving the stage never repaints it (no Safari trails).
@@ -112,6 +124,7 @@ export function ZoomableStage({
   }, [ratio, bounds]);
   const viewport = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 });
+  const [range, setRange] = useState({ min: MIN_ZOOM, max: MAX_ZOOM });
   const [panning, setPanning] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{
@@ -159,9 +172,10 @@ export function ZoomableStage({
   useEffect(() => {
     const el = viewport.current;
     if (!el) return;
-    const observer = new ResizeObserver(() =>
-      setView((v) => clampView(v, size(), limits.current)),
-    );
+    const observer = new ResizeObserver(() => {
+      setRange(zoomRange(size(), limits.current));
+      setView((v) => clampView(v, size(), limits.current));
+    });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -264,7 +278,7 @@ export function ZoomableStage({
     );
   }
 
-  const zoomed = view.s > MIN_ZOOM + 0.001;
+  const zoomed = view.s > range.min + 0.001;
   const buttonClass =
     "flex size-11 items-center justify-center rounded-full bg-panel text-xl shadow-lg transition hover:bg-panel-active disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
@@ -311,7 +325,7 @@ export function ZoomableStage({
           type="button"
           aria-label="Zoom in"
           title="Zoom in"
-          disabled={view.s >= MAX_ZOOM}
+          disabled={view.s >= range.max - 0.001}
           onClick={() => zoomButton(BUTTON_STEP)}
           className={buttonClass}
         >
@@ -333,7 +347,7 @@ export function ZoomableStage({
           title="Show the whole room"
           disabled={!zoomed}
           onClick={() =>
-            setView(clampView({ s: 1, x: 0, y: 0 }, size(), limits.current))
+            setView(clampView({ s: 0, x: 0, y: 0 }, size(), limits.current))
           }
           className={`${buttonClass} text-base`}
         >
