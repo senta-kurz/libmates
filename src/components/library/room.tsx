@@ -315,7 +315,7 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
         />
       </div>
       <Image
-        src="/library/room-29ff78f9.svg"
+        src="/library/room-29038c7f.svg"
         alt=""
         width={ROOM.w}
         height={ROOM.h}
