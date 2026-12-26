@@ -55,6 +55,27 @@ const TABLE_ART = {
   anchor: { x: 100, y: 115.7 },
 };
 /**
+ * A desk lamp on every table (public/library/lamp-off|on-<md5 prefix>.svg, shown at 0.9 × FURNITURE_SCALE), on
+ * while someone sits there. It stands on the table's right end: `onTable` is that spot in the table's SVG units.
+ * Both files share the lamp's drawing; the "on" one is 6.6 units taller for its glow. ANCHOR = middle of the foot.
+ */
+const LAMP = {
+  scale: 0.9 * FURNITURE_SCALE,
+  onTable: { x: 140, y: 40 },
+  off: {
+    src: "/library/lamp-off-0e92da3d.svg",
+    w: 42,
+    h: 52,
+    anchor: { x: 21.3, y: 43.5 },
+  },
+  on: {
+    src: "/library/lamp-on-868c5f5f.svg",
+    w: 45,
+    h: 59,
+    anchor: { x: 21.3, y: 50.1 },
+  },
+};
+/**
  * One chair (public/library/chair-<md5 prefix>.svg, 74×101 units, shown at FURNITURE_SCALE) behind every table, at
  * the seat's floor point, facing the table. ANCHOR = centre of its footprint.
  */
@@ -242,6 +263,9 @@ type Drawable = {
  * front of all furniture, so avatars and "+" buttons are never covered.
  */
 export function Room({ seats, meId, friendIds }: RoomProps) {
+  const occupiedTables = new Set(
+    seats.filter((s) => s.occupant).map((s) => tableIndex(s)),
+  );
   const drawables: Drawable[] = [
     ...LOUNGE_PROPS.map((p, i) => ({
       depth: p.a + p.b,
@@ -268,6 +292,13 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
       depth: t.a + t.b,
       key: `table-${i}`,
       node: <Table key={`table-${i}`} a={t.a} b={t.b} />,
+    })),
+    ...TABLES.map((t, i) => ({
+      depth: t.a + t.b + 0.001,
+      key: `lamp-${i}`,
+      node: (
+        <Lamp key={`lamp-${i}`} a={t.a} b={t.b} on={occupiedTables.has(i)} />
+      ),
     })),
     ...TABLES.map((t, i) => ({
       depth: t.a - SEAT_BACK + t.b,
@@ -441,6 +472,32 @@ function Table({ a, b }: { a: number; b: number }) {
         left: `${((p.x - anchor.x * scale) / ROOM.w) * 100}%`,
         top: `${((p.y - anchor.y * scale) / ROOM.h) * 100}%`,
         width: `${((w * scale) / ROOM.w) * 100}%`,
+        height: "auto",
+      }}
+    />
+  );
+}
+
+function Lamp({ a, b, on }: { a: number; b: number; on: boolean }) {
+  const p = iso(a, b);
+  const t = TABLE_ART;
+  const foot = {
+    x: p.x + (LAMP.onTable.x - t.anchor.x) * t.scale,
+    y: p.y + (LAMP.onTable.y - t.anchor.y) * t.scale,
+  };
+  const { src, w, h, anchor } = on ? LAMP.on : LAMP.off;
+  return (
+    <Image
+      src={src}
+      alt=""
+      width={w}
+      height={h}
+      draggable={false}
+      className="pointer-events-none absolute"
+      style={{
+        left: `${((foot.x - anchor.x * LAMP.scale) / ROOM.w) * 100}%`,
+        top: `${((foot.y - anchor.y * LAMP.scale) / ROOM.h) * 100}%`,
+        width: `${((w * LAMP.scale) / ROOM.w) * 100}%`,
         height: "auto",
       }}
     />
