@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { takeSeat } from "@/app/actions/sessions";
 import { Avatar } from "@/components/social/avatar";
+import { CampusImage } from "./campus-image";
 
 export type RoomSeat = {
   id: string;
@@ -105,10 +106,12 @@ const SOFA = { w: 319, h: 262, scale: 0.75 * FURNITURE_SCALE };
 const GROUP_ROOM_CLIP = `polygon(0 0, 100% 0, 100% ${(207 / 1141) * 100}%, ${(1211.5 / 1524) * 100}% ${(415 / 1141) * 100}%, ${(1211.5 / 1524) * 100}% 100%, 0 100%)`;
 /**
  * Campus around the building (user artwork, 1344×831 px), in room units: top-left corner and size. Fitted so the
- * image's empty (formerly red) area lies under the room's floor: 0.5067 image px per room unit.
+ * image's empty (formerly red) area lies under the room's floor: 0.5067 image px per room unit. Night art is the
+ * same drawing in the dark palette, shown in the evening and at night (see campus-image.tsx).
  */
 const CAMPUS = {
   src: "/library/campus-42f63e8b.svg",
+  nightSrc: "/library/campus-dark-37fcfbd7.svg",
   x: -503.4,
   y: -338.4,
   w: 2652.5,
@@ -283,15 +286,7 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
           height: `${(CAMPUS.h / ROOM.h) * 100}%`,
         }}
       >
-        <Image
-          src={CAMPUS.src}
-          alt=""
-          width={1344}
-          height={831}
-          preload
-          draggable={false}
-          className="absolute inset-0 size-full max-w-none"
-        />
+        <CampusImage day={CAMPUS.src} night={CAMPUS.nightSrc} />
       </div>
       <Image
         src="/library/room-29038c7f.svg"
