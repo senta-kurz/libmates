@@ -216,6 +216,8 @@ const PLANTS = [
 const SEAT_BACK = 0.42 * FURNITURE_SCALE;
 /** Avatars sit at roughly table height above their floor point. */
 const SIT_LIFT = 50 * FURNITURE_SCALE;
+/** A free seat's "+" sits on the chair, between its seat and the top of its backrest. */
+const PICK_LIFT = 34;
 
 const tableIndex = (seat: RoomSeat) => seat.y * 4 + seat.x;
 
@@ -485,16 +487,22 @@ function Seat({
   };
 
   if (!seat.occupant) {
+    // Small enough that the chair stays visible around it; styled like the app's other buttons.
+    const pick = {
+      ...toPct({ x: floor.x, y: floor.y - PICK_LIFT }),
+      width: "2%",
+      transform: "translate(-50%, -50%)",
+    };
     return (
       <form
         action={takeSeat.bind(null, seat.id)}
         className="absolute aspect-square"
-        style={place}
+        style={pick}
       >
         <button
           aria-label={`Pick ${label}`}
           title={`Pick ${label.toLowerCase()}`}
-          className="flex size-full items-center justify-center rounded-full border-2 border-ink/70 bg-accent text-[1.8cqw] leading-none shadow-lg transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="flex size-full items-center justify-center rounded-full bg-accent text-[1.25cqw] leading-none text-ink shadow-md transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <span aria-hidden>+</span>
         </button>
