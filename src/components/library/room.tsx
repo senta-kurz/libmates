@@ -56,12 +56,12 @@ const TABLE_ART = {
 };
 /**
  * A desk lamp on every table (public/library/lamp-off|on-<md5 prefix>.svg, shown at 0.9 × FURNITURE_SCALE), on
- * while someone sits there. It stands on the table's right end: `onTable` is that spot in the table's SVG units.
+ * while someone sits there. It stands on the table's left end, towards the front (clear of chair and avatar): `onTable` is that spot in the table's SVG units.
  * Both files share the lamp's drawing; the "on" one is 6.6 units taller for its glow. ANCHOR = middle of the foot.
  */
 const LAMP = {
   scale: 0.9 * FURNITURE_SCALE,
-  onTable: { x: 140, y: 40 },
+  onTable: { x: 48, y: 100 },
   off: {
     src: "/library/lamp-off-0e92da3d.svg",
     w: 42,
