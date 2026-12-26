@@ -20,7 +20,7 @@ const db = new PrismaClient({
 
 const DEMO_DOMAIN = "@demo.libmates.invalid";
 const DEMO = [
-  { name: "Mia", streak: 12, studyingMinutes: 65, seat: "study-02" },
+  { name: "Mia", streak: 12, studyingMinutes: 65, seat: "study-04" },
   { name: "Tom", streak: 15, studyingMinutes: 55, seat: "study-05" },
   { name: "Manuel", streak: 14, studyingMinutes: 95, seat: "study-07" },
   {

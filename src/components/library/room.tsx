@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { takeSeat } from "@/app/actions/sessions";
 import { Avatar } from "@/components/social/avatar";
+import { isRetiredSeat } from "@/lib/seats";
 import { DayNightImage } from "./day-night-image";
 
 export type RoomSeat = {
@@ -39,11 +40,14 @@ const FURNITURE_SCALE = 0.75;
 
 /**
  * One single-person table per seat in a tidy grid: three rows (b) of four tables (a). Seat → table index
- * y * 4 + x, matching the seeded seats study-01 … study-12.
+ * y * 4 + x, matching the seeded seats study-01 … study-12; retired seats have no table.
  */
-const TABLES = [0.95, 2, 3.05].flatMap((b) =>
-  [1.55, 2.4, 3.25, 4.1].map((a) => ({ a, b })),
-);
+const TABLES = [0.95, 2, 3.05]
+  .flatMap((b) => [1.55, 2.4, 3.25, 4.1].map((a) => ({ a, b })))
+  .map((t, i) => ({ ...t, i }))
+  // Tables of retired seats (src/lib/seats.ts) are gone, so the room feels less crowded.
+  .filter((t) => !isRetiredSeat(`study-${String(t.i + 1).padStart(2, "0")}`));
+const tableAt = (index: number) => TABLES.find((t) => t.i === index);
 /**
  * public/library/table-<md5 prefix>.svg: 223×195 units in the room's isometry, shown at FURNITURE_SCALE. ANCHOR = centre of its footprint between the two legs.
  */
@@ -243,7 +247,7 @@ const PICK_LIFT = 34;
 const tableIndex = (seat: RoomSeat) => seat.y * 4 + seat.x;
 
 function seatFloor(seat: RoomSeat) {
-  const t = TABLES[tableIndex(seat)];
+  const t = tableAt(tableIndex(seat))!;
   return { a: t.a - SEAT_BACK, b: t.b };
 }
 
@@ -288,31 +292,23 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
       key: `shelf-${i}`,
       node: <Shelf key={`shelf-${i}`} {...s} />,
     })),
-    ...TABLES.map((t, i) => ({
-      depth: t.a + t.b,
+    ...TABLES.map(({ a, b, i }) => ({
+      depth: a + b,
       key: `table-${i}`,
-      node: <Table key={`table-${i}`} a={t.a} b={t.b} />,
+      node: <Table key={`table-${i}`} a={a} b={b} />,
     })),
-    ...TABLES.map((t, i) => ({
-      depth: t.a + t.b + 0.001,
+    ...TABLES.map(({ a, b, i }) => ({
+      depth: a + b + 0.001,
       key: `lamp-${i}`,
-      node: (
-        <Lamp key={`lamp-${i}`} a={t.a} b={t.b} on={occupiedTables.has(i)} />
-      ),
+      node: <Lamp key={`lamp-${i}`} a={a} b={b} on={occupiedTables.has(i)} />,
     })),
-    ...TABLES.map((t, i) => ({
-      depth: t.a - SEAT_BACK + t.b,
+    ...TABLES.map(({ a, b, i }) => ({
+      depth: a - SEAT_BACK + b,
       key: `chair-${i}`,
-      node: <Chair key={`chair-${i}`} a={t.a - SEAT_BACK} b={t.b} />,
+      node: <Chair key={`chair-${i}`} a={a - SEAT_BACK} b={b} />,
     })),
     ...seats
-      .filter(
-        (s) =>
-          s.x >= 0 &&
-          s.x < 4 &&
-          tableIndex(s) >= 0 &&
-          tableIndex(s) < TABLES.length,
-      )
+      .filter((s) => s.x >= 0 && s.x < 4 && tableAt(tableIndex(s)))
       .map((s) => {
         const f = seatFloor(s);
         return {

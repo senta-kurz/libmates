@@ -14,6 +14,7 @@ import {
   startBreak,
 } from "@/lib/sessions";
 import { sendStudyNudges } from "@/lib/nudges";
+import { isRetiredSeat } from "@/lib/seats";
 
 async function requireUserId() {
   const userId = await getUserId();
@@ -30,7 +31,8 @@ export async function takeSeat(seatId: string) {
     where: { id: seatId },
     select: { zone: true, occupiedBy: true },
   });
-  if (!seat || seat.zone !== "study") redirect("/library");
+  if (!seat || seat.zone !== "study" || isRetiredSeat(seatId))
+    redirect("/library");
   if (seat.occupiedBy === userId) redirect("/library/desk");
 
   const open = await getOpenSession(userId);

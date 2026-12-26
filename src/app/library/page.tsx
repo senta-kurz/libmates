@@ -17,6 +17,7 @@ import { CAMPUS_BOUNDS, ROOM, Room } from "@/components/library/room";
 import { ZoomableStage } from "@/components/library/zoomable-stage";
 import { NudgeToasts } from "@/components/social/nudge-toasts";
 import { SessionTimer } from "@/components/library/session-timer";
+import { RETIRED_SEAT_IDS } from "@/lib/seats";
 
 export const metadata: Metadata = { title: "Library · LibMates" };
 
@@ -38,7 +39,7 @@ async function LibraryContent({
       select: { coins: true, displayName: true, avatar: true },
     }),
     db.seat.findMany({
-      where: { zone: "study" },
+      where: { zone: "study", id: { notIn: RETIRED_SEAT_IDS } },
       select: {
         id: true,
         x: true,

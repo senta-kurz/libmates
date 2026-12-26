@@ -9,7 +9,7 @@ const db = new PrismaClient({
 const DAY = 24 * 60 * 60 * 1000;
 
 async function main() {
-  // Seats: 8 study desks (x/y map to a table in src/components/library/room.tsx) + 4 lounge spots.
+  // Seats: 12 study desks (x/y map to a table in src/components/library/room.tsx; some are retired, see src/lib/seats.ts) + 4 lounge spots.
   const seats = [
     ...Array.from({ length: 12 }, (_, i) => ({
       id: `study-${String(i + 1).padStart(2, "0")}`,
