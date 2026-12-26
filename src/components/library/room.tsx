@@ -490,7 +490,7 @@ function Seat({
     // Small enough that the chair stays visible around it; styled like the app's other buttons.
     const pick = {
       ...toPct({ x: floor.x, y: floor.y - PICK_LIFT }),
-      width: "2%",
+      width: "2.6%",
       transform: "translate(-50%, -50%)",
     };
     return (
@@ -502,7 +502,7 @@ function Seat({
         <button
           aria-label={`Pick ${label}`}
           title={`Pick ${label.toLowerCase()}`}
-          className="flex size-full items-center justify-center rounded-full bg-accent text-[1.25cqw] leading-none text-ink shadow-md transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="flex size-full items-center justify-center rounded-full bg-panel text-[1.6cqw] leading-none text-ink shadow-md transition hover:-translate-y-0.5 hover:bg-panel-active hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <span aria-hidden>+</span>
         </button>
