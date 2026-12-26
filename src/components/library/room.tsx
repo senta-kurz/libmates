@@ -590,8 +590,9 @@ function Seat({
           size="fill"
         />
       </span>
+      {/* Name above the avatar, so it never covers the table or its lamp. */}
       <span
-        className="absolute top-full left-1/2 mt-1 max-w-32 truncate rounded-full bg-panel px-2 text-sm whitespace-nowrap shadow"
+        className="absolute bottom-full left-1/2 mb-1 max-w-32 truncate rounded-full bg-panel px-2 text-sm whitespace-nowrap shadow"
         style={{ transform: "translateX(-50%)" }}
       >
         <span className="sr-only">{label}: </span>
