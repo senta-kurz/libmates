@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useSyncExternalStore } from "react";
 
-/** Local hours (24h) in which the campus is shown at night: from DUSK_HOUR until DAWN_HOUR. */
+/** Local hours (24h) in which night artwork is shown: from DUSK_HOUR until DAWN_HOUR. */
 const DUSK_HOUR = 18;
 const DAWN_HOUR = 7;
 
@@ -18,11 +18,19 @@ function subscribe(onChange: () => void) {
   return () => clearInterval(id);
 }
 
+type Props = {
+  day: string;
+  night: string;
+  width: number;
+  height: number;
+  className?: string;
+};
+
 /**
- * The campus artwork around the building, day or night by the visitor's local time. The server cannot know that
- * time, so nothing is rendered there and the right image loads only in the browser (never both).
+ * Artwork in its day or night version by the visitor's local time. The server cannot know that time, so nothing is
+ * rendered there and only the right image loads in the browser (never both).
  */
-export function CampusImage({ day, night }: { day: string; night: string }) {
+export function DayNightImage({ day, night, width, height, className }: Props) {
   const phase = useSyncExternalStore<"day" | "night" | null>(
     subscribe,
     () => (isNight() ? "night" : "day"),
@@ -34,10 +42,10 @@ export function CampusImage({ day, night }: { day: string; night: string }) {
       key={phase}
       src={phase === "night" ? night : day}
       alt=""
-      width={1344}
-      height={831}
+      width={width}
+      height={height}
       draggable={false}
-      className="absolute inset-0 size-full max-w-none"
+      className={className}
     />
   );
 }
