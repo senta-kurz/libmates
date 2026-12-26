@@ -296,7 +296,7 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
       </div>
       <DayNightImage
         day="/library/room-29038c7f.svg"
-        night="/library/room-dark-5d55d337.svg"
+        night="/library/room-dark-662dd965.svg"
         width={ROOM.w}
         height={ROOM.h}
         className="absolute inset-0 size-full"
