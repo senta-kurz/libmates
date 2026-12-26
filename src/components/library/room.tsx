@@ -55,6 +55,17 @@ const TABLE_ART = {
   anchor: { x: 100, y: 115.7 },
 };
 /**
+ * One chair (public/library/chair-<md5 prefix>.svg, 74×101 units, shown at FURNITURE_SCALE) behind every table, at
+ * the seat's floor point, facing the table. ANCHOR = centre of its footprint.
+ */
+const CHAIR_ART = {
+  src: "/library/chair-e520be85.svg",
+  w: 74,
+  h: 101,
+  scale: FURNITURE_SCALE,
+  anchor: { x: 41.5, y: 78.6 },
+};
+/**
  * Bookshelves (public/library/shelf-<design>-<md5 prefix>.svg, 158×270 units, shown at FURNITURE_SCALE) along the
  * closed wall sections. Design 22 runs along b (left wall), 20/21 along a (back-right wall). `anchor` = centre of
  * the shelf's footprint in its SVG. Placed by that floor point.
@@ -224,7 +235,7 @@ type Drawable = {
 };
 
 /**
- * The library (design/library-night.jpg): room artwork with study tables and seats on its floor.
+ * The library (design/library-night.jpg): room artwork with study tables, their chairs and seats on its floor.
  * Furniture is drawn back to front (by a + b), so a table hides only what stands behind it. Seats come last, in
  * front of all furniture, so avatars and "+" buttons are never covered.
  */
@@ -255,6 +266,11 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
       depth: t.a + t.b,
       key: `table-${i}`,
       node: <Table key={`table-${i}`} a={t.a} b={t.b} />,
+    })),
+    ...TABLES.map((t, i) => ({
+      depth: t.a - SEAT_BACK + t.b,
+      key: `chair-${i}`,
+      node: <Chair key={`chair-${i}`} a={t.a - SEAT_BACK} b={t.b} />,
     })),
     ...seats
       .filter(
@@ -414,6 +430,27 @@ function Table({ a, b }: { a: number; b: number }) {
   return (
     <Image
       src={TABLE_ART.src}
+      alt=""
+      width={w}
+      height={h}
+      draggable={false}
+      className="pointer-events-none absolute"
+      style={{
+        left: `${((p.x - anchor.x * scale) / ROOM.w) * 100}%`,
+        top: `${((p.y - anchor.y * scale) / ROOM.h) * 100}%`,
+        width: `${((w * scale) / ROOM.w) * 100}%`,
+        height: "auto",
+      }}
+    />
+  );
+}
+
+function Chair({ a, b }: { a: number; b: number }) {
+  const p = iso(a, b);
+  const { w, h, scale, anchor } = CHAIR_ART;
+  return (
+    <Image
+      src={CHAIR_ART.src}
       alt=""
       width={w}
       height={h}
