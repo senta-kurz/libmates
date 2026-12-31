@@ -12,6 +12,8 @@ export type TimerData = {
   breakSeconds: number;
   breakStartedAt: string | null;
   breakEndsAt: string | null;
+  /** In the Community Room: an open-ended break, shown as time spent there. */
+  inLounge: boolean;
   initialMinutes: number;
   /** Server time when the page was rendered: the first render uses it so server and client HTML match. */
   now: string;
@@ -26,14 +28,17 @@ function formatStudy(minutes: number) {
   return `${String(h).padStart(2, "0")} h ${String(m).padStart(2, "0")} min`;
 }
 
+/** mm:ss, or h:mm:ss from an hour on. */
 function formatCountdown(seconds: number) {
   const s = Math.max(0, Math.ceil(seconds));
-  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  const mmss = `${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  return s >= 3600 ? `${Math.floor(s / 3600)}:${mmss}` : mmss;
 }
 
 /**
  * The green "current study session" card (design/desk 1.png). With a running session it also offers a break of
- * 5–30 minutes: the timer stops, a countdown runs, and studying resumes on its own (SPECS.md §5.1).
+ * 5–30 minutes: the timer stops, a countdown runs, and studying resumes on its own (SPECS.md §5.1). In the
+ * Community Room it shows the time spent there and the way back to the seat (SPECS.md §5.3).
  */
 export function SessionTimer({ timer }: { timer: TimerData | null }) {
   const router = useRouter();
@@ -111,6 +116,32 @@ export function SessionTimer({ timer }: { timer: TimerData | null }) {
       setMenuOpen(false);
       router.refresh();
     });
+
+  if (timer.inLounge && breakStart !== null) {
+    return (
+      <div className="flex flex-col gap-2 rounded-2xl bg-panel px-5 py-3 shadow-lg">
+        <p className="text-sm">
+          <span aria-hidden>☕</span> in the community room ·{" "}
+          {formatStudy(minutes)} studied
+        </p>
+        <p
+          className="text-4xl tabular-nums"
+          role="timer"
+          aria-label="Time on break"
+        >
+          {formatCountdown((now - breakStart) / 1000)}
+        </p>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => act(resumeStudying)}
+          className={`${pill} self-start px-4 py-1.5`}
+        >
+          {pending ? "Going back…" : "Back to studying"}
+        </button>
+      </div>
+    );
+  }
 
   if (breakEnds !== null && now < breakEnds) {
     return (

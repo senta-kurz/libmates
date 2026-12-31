@@ -7,6 +7,7 @@ import {
   endStaleSessions,
   getOpenSession,
   isOnBreak,
+  sessionTimesSelect,
   timerProps,
 } from "@/lib/sessions";
 import { AppHeader } from "@/components/app-header";
@@ -33,47 +34,54 @@ async function LibraryContent({
   if (!userId) redirect("/login");
 
   await endStaleSessions();
-  const [{ error }, user, seats, friendships, open] = await Promise.all([
-    searchParams,
-    db.user.findUnique({
-      where: { id: userId },
-      select: { coins: true, displayName: true, avatar: true },
-    }),
-    db.seat.findMany({
-      where: { zone: "study", id: { notIn: RETIRED_SEAT_IDS } },
-      select: {
-        id: true,
-        x: true,
-        y: true,
-        occupant: { select: { id: true, displayName: true, avatar: true } },
-        sessions: {
-          where: { endedAt: null },
-          select: {
-            startedAt: true,
-            breakSeconds: true,
-            breakStartedAt: true,
-            breakEndsAt: true,
+  const [{ error }, user, seats, friendships, open, lounge] = await Promise.all(
+    [
+      searchParams,
+      db.user.findUnique({
+        where: { id: userId },
+        select: { coins: true, displayName: true, avatar: true },
+      }),
+      db.seat.findMany({
+        where: { zone: "study", id: { notIn: RETIRED_SEAT_IDS } },
+        select: {
+          id: true,
+          x: true,
+          y: true,
+          occupant: { select: { id: true, displayName: true, avatar: true } },
+          sessions: {
+            where: { endedAt: null },
+            select: sessionTimesSelect,
+            take: 1,
           },
-          take: 1,
         },
-      },
-    }),
-    db.friendship.findMany({
-      where: { status: "accepted", OR: [{ userId }, { friendId: userId }] },
-      select: { userId: true, friendId: true },
-    }),
-    getOpenSession(userId),
-  ]);
+      }),
+      db.friendship.findMany({
+        where: { status: "accepted", OR: [{ userId }, { friendId: userId }] },
+        select: { userId: true, friendId: true },
+      }),
+      getOpenSession(userId),
+      // Community Room visitors (SPECS.md §5.3), longest there first.
+      db.studySession.findMany({
+        where: { endedAt: null, inLounge: true, seatId: { not: null } },
+        orderBy: { breakStartedAt: "asc" },
+        select: {
+          user: { select: { id: true, displayName: true, avatar: true } },
+        },
+      }),
+    ],
+  );
   if (!user) redirect("/login");
 
   const friendIds = new Set(
     friendships.map((f) => (f.userId === userId ? f.friendId : f.userId)),
   );
   const seated = Boolean(open?.seatId);
+  const inLounge = Boolean(seated && open?.inLounge);
   const now = new Date();
   const roomSeats = seats.map(({ sessions, ...s }) => ({
     ...s,
     onBreak: Boolean(s.occupant && sessions[0] && isOnBreak(sessions[0], now)),
+    inLounge: Boolean(s.occupant && sessions[0]?.inLounge),
   }));
 
   return (
@@ -100,12 +108,18 @@ async function LibraryContent({
         bounds={CAMPUS_BOUNDS}
         label="Library room: scroll or pinch to zoom, drag to move"
       >
-        <Room seats={roomSeats} meId={userId} friendIds={friendIds} />
+        <Room
+          seats={roomSeats}
+          lounge={lounge.map((v) => v.user)}
+          meId={userId}
+          friendIds={friendIds}
+          viewer={{ seated, inLounge }}
+        />
       </ZoomableStage>
 
       {seated ? <Heartbeat /> : <NudgeToasts />}
-      {/* Remounts (and closes) when the session starts or ends. */}
-      <ChatPanel key={String(seated)} enabled={seated} />
+      {/* The chat exists only in the Community Room (SPECS.md §5.3). */}
+      {inLounge && <ChatPanel />}
       <AutoRefresh intervalMs={15_000} />
     </>
   );

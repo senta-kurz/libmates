@@ -116,6 +116,8 @@ model StudySession {
   /// Running break (both set) or none (both null). Ends on its own at breakEndsAt.
   breakStartedAt  DateTime? @map("break_started_at")
   breakEndsAt     DateTime? @map("break_ends_at")
+  /// In the Community Room (SPECS.md §5.3): a break without a fixed end; the seat stays reserved.
+  inLounge        Boolean   @default(false) @map("in_lounge")
 
   user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   seat Seat? @relation(fields: [seatId], references: [id], onDelete: SetNull)

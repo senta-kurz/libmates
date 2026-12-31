@@ -18,10 +18,13 @@ export type ChatMessage = {
   author: { id: string; displayName: string; avatar: string | null };
 };
 
-/** Only users with an open study session (a break included) may read or write the chat. */
+/**
+ * Only users in the Community Room may read or write the chat. Being there is a break, so chatting never counts as
+ * study time (SPECS.md §5.3).
+ */
 export async function canUseChat(userId: string) {
   const open = await getOpenSession(userId);
-  return Boolean(open?.seatId);
+  return Boolean(open?.seatId && open.inLounge);
 }
 
 /**

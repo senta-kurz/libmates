@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { takeSeat } from "@/app/actions/sessions";
+import { joinCommunityRoom, takeSeat } from "@/app/actions/sessions";
 import { Avatar } from "@/components/social/avatar";
 import { isRetiredSeat } from "@/lib/seats";
 import { DayNightImage } from "./day-night-image";
@@ -12,9 +12,25 @@ export type RoomSeat = {
   occupant: { id: string; displayName: string; avatar: string | null } | null;
   /** The occupant is on a break: the seat stays theirs (SPECS.md §5.1). */
   onBreak?: boolean;
+  /** The occupant is in the Community Room: the seat stays reserved, they are drawn there (SPECS.md §5.3). */
+  inLounge?: boolean;
 };
 
-type RoomProps = { seats: RoomSeat[]; meId: string; friendIds: Set<string> };
+export type LoungeVisitor = {
+  id: string;
+  displayName: string;
+  avatar: string | null;
+};
+
+type RoomProps = {
+  seats: RoomSeat[];
+  /** Users in the Community Room, longest there first. */
+  lounge: LoungeVisitor[];
+  meId: string;
+  friendIds: Set<string>;
+  /** The viewer's own state: the "Join community room" button needs a seat and shows only outside the room. */
+  viewer: { seated: boolean; inLounge: boolean };
+};
 
 /** public/library/room-<md5 prefix>.svg in SVG units. The file name carries a content hash so a new room drawing is never hidden by a cached old one: rename it when the art changes. */
 export const ROOM = { w: 1524, h: 1141 };
@@ -251,6 +267,24 @@ function seatFloor(seat: RoomSeat) {
   return { a: t.a - SEAT_BACK, b: t.b };
 }
 
+/**
+ * Where Community Room visitors are drawn, in order: on the sofa, on the bean bags, then on the free floor (only
+ * a ≤ 3 is visible; the solid wall hides the rest). Beyond six visitors the spots are reused, shifted a little.
+ */
+const LOUNGE_SPOTS = [
+  { a: 2.25, b: -0.45 },
+  { a: 2.25, b: -1.05 },
+  { a: 2.42, b: -1.55 },
+  { a: 2.75, b: -1.75 },
+  { a: 2.7, b: -1.05 },
+  { a: 2.95, b: -0.85 },
+];
+function loungeSpot(i: number) {
+  const s = LOUNGE_SPOTS[i % LOUNGE_SPOTS.length];
+  const round = Math.floor(i / LOUNGE_SPOTS.length);
+  return { a: s.a + 0.08 * round, b: s.b + 0.12 * round };
+}
+
 /** Added to a seat's depth so seats sort after every piece of furniture. */
 const SEATS_ON_TOP = 1000;
 
@@ -266,9 +300,10 @@ type Drawable = {
  * Furniture is drawn back to front (by a + b), so a table hides only what stands behind it. Seats come last, in
  * front of all furniture, so avatars and "+" buttons are never covered.
  */
-export function Room({ seats, meId, friendIds }: RoomProps) {
+export function Room({ seats, lounge, meId, friendIds, viewer }: RoomProps) {
+  // A lamp is lit while someone works at its table, not while they are in the Community Room.
   const occupiedTables = new Set(
-    seats.filter((s) => s.occupant).map((s) => tableIndex(s)),
+    seats.filter((s) => s.occupant && !s.inLounge).map((s) => tableIndex(s)),
   );
   const drawables: Drawable[] = [
     ...LOUNGE_PROPS.map((p, i) => ({
@@ -369,16 +404,43 @@ export function Room({ seats, meId, friendIds }: RoomProps) {
       />
       {drawables.filter((d) => !d.inGroupRoom).map((d) => d.node)}
 
-      <p
-        className="absolute rounded-2xl bg-panel px-3 py-1 text-sm whitespace-nowrap shadow"
-        // On the group room's back wall, clear of its floor.
-        style={{
-          ...toPct({ x: 1290, y: 140 }),
-          transform: "translate(-50%, -50%)",
-        }}
-      >
-        Community room · opens in week 3
-      </p>
+      {lounge.map((visitor, i) => (
+        <LoungeAvatar
+          key={visitor.id}
+          visitor={visitor}
+          spot={loungeSpot(i)}
+          isMe={visitor.id === meId}
+          isFriend={friendIds.has(visitor.id)}
+        />
+      ))}
+
+      {/* On the group room's back wall, clear of its floor. */}
+      {viewer.seated && !viewer.inLounge ? (
+        <form
+          action={joinCommunityRoom}
+          className="absolute"
+          style={{
+            ...toPct({ x: 1290, y: 140 }),
+            transform: "translate(-50%, -50%)",
+          }}
+        >
+          <button className="rounded-full bg-panel px-4 py-1.5 text-sm whitespace-nowrap text-ink shadow-md transition hover:-translate-y-0.5 hover:bg-panel-active hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+            Join community room <span aria-hidden>→</span>
+          </button>
+        </form>
+      ) : (
+        <p
+          className="absolute rounded-2xl bg-panel px-3 py-1 text-sm whitespace-nowrap shadow"
+          style={{
+            ...toPct({ x: 1290, y: 140 }),
+            transform: "translate(-50%, -50%)",
+          }}
+        >
+          {viewer.inLounge
+            ? "Community room · on a break"
+            : "Community room · pick a seat first"}
+        </p>
+      )}
     </div>
   );
 }
@@ -521,6 +583,48 @@ function Chair({ a, b }: { a: number; b: number }) {
   );
 }
 
+/** A Community Room visitor, sitting on the sofa, a bean bag or the floor. Not clickable. */
+function LoungeAvatar({
+  visitor,
+  spot,
+  isMe,
+  isFriend,
+}: {
+  visitor: LoungeVisitor;
+  spot: { a: number; b: number };
+  isMe: boolean;
+  isFriend: boolean;
+}) {
+  const floor = iso(spot.a, spot.b);
+  const ring = isMe
+    ? "ring-4 ring-accent"
+    : isFriend
+      ? "ring-4 ring-[#4ecdc4]"
+      : "ring-2 ring-ink/40";
+  return (
+    <div
+      className="absolute aspect-square"
+      style={{
+        ...toPct({ x: floor.x, y: floor.y - SIT_LIFT }),
+        width: `${4.6 * FURNITURE_SCALE}%`,
+        transform: "translate(-50%, -50%)",
+      }}
+      title={`${visitor.displayName} is in the community room`}
+    >
+      <span className={`block size-full rounded-full ${ring}`}>
+        <Avatar name={visitor.displayName} src={visitor.avatar} size="fill" />
+      </span>
+      <span
+        className="absolute bottom-full left-1/2 mb-1 max-w-32 truncate rounded-full bg-panel px-2 text-sm whitespace-nowrap shadow"
+        style={{ transform: "translateX(-50%)" }}
+      >
+        {isMe ? "You" : visitor.displayName}
+        <span className="sr-only"> in the community room</span>
+      </span>
+    </div>
+  );
+}
+
 function Seat({
   seat,
   meId,
@@ -560,6 +664,29 @@ function Seat({
           <span aria-hidden>+</span>
         </button>
       </form>
+    );
+  }
+
+  // Away in the Community Room: the chair stays reserved, shown by a ☕ on it (the avatar is drawn in the room).
+  if (seat.inLounge) {
+    const reserved = {
+      ...toPct({ x: floor.x, y: floor.y - PICK_LIFT }),
+      width: "2.6%",
+      transform: "translate(-50%, -50%)",
+    };
+    const mine = seat.occupant.id === meId;
+    const name = mine ? "You are" : `${seat.occupant.displayName} is`;
+    return (
+      <div
+        className="absolute flex aspect-square items-center justify-center rounded-full bg-panel text-[1.4cqw] leading-none shadow-md"
+        style={reserved}
+        title={`${name} in the community room`}
+      >
+        <span aria-hidden>☕</span>
+        <span className="sr-only">
+          {label}: reserved, {mine ? "you are" : name} in the community room
+        </span>
+      </div>
     );
   }
 

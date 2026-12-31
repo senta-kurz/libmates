@@ -7,6 +7,11 @@ export const HEARTBEAT_TIMEOUT_MS = 5 * 60 * 1000;
 export const HEARTBEAT_INTERVAL_MS = 60 * 1000;
 /** Break lengths a user can pick, in minutes (SPECS.md §5.1). */
 export const BREAK_OPTIONS = [5, 10, 15, 30] as const;
+/**
+ * A Community Room visit is a break without a fixed end (SPECS.md §5.3). breakEndsAt is set this far ahead only so
+ * the break fields stay "both set"; the visit ends when the user leaves or stops sending heartbeats.
+ */
+const LOUNGE_BREAK_MAX_MS = 12 * 60 * 60 * 1000;
 
 /** The session fields needed to tell study time from break time. */
 export type SessionTimes = {
@@ -14,6 +19,7 @@ export type SessionTimes = {
   breakSeconds: number;
   breakStartedAt: Date | null;
   breakEndsAt: Date | null;
+  inLounge: boolean;
 };
 
 type OpenSession = SessionTimes & { id: string; userId: string };
@@ -23,6 +29,7 @@ export const sessionTimesSelect = {
   breakSeconds: true,
   breakStartedAt: true,
   breakEndsAt: true,
+  inLounge: true,
 } as const;
 
 /** Seconds of the current break that have passed by `now` (0 if there is none). A break stops at breakEndsAt. */
@@ -46,12 +53,13 @@ export function studyMinutes(s: SessionTimes, now = new Date()): number {
   return Math.max(0, Math.floor(seconds / 60));
 }
 
-/** Book a finished (or cut short) break into breakSeconds and clear it. */
+/** Book a finished (or cut short) break into breakSeconds and clear it. Also leaves the Community Room. */
 function settledBreak(s: SessionTimes, now: Date) {
   return {
     breakSeconds: s.breakSeconds + Math.round(runningBreakSeconds(s, now)),
     breakStartedAt: null,
     breakEndsAt: null,
+    inLounge: false,
   };
 }
 
@@ -79,7 +87,8 @@ export async function finishSession(session: OpenSession, endedAt: Date) {
 
 /**
  * Close every session whose client stopped sending heartbeats. A break keeps the seat: the timeout counts from
- * the later of the last heartbeat and the end of the break. Runs lazily on library requests (no cron needed).
+ * the later of the last heartbeat and the end of the break. A Community Room visit has no real end, so there it
+ * counts from the last heartbeat. Runs lazily on library requests (no cron needed).
  */
 export async function endStaleSessions(now = new Date()) {
   const cutoff = new Date(now.getTime() - HEARTBEAT_TIMEOUT_MS);
@@ -87,7 +96,11 @@ export async function endStaleSessions(now = new Date()) {
     where: {
       endedAt: null,
       lastHeartbeatAt: { lt: cutoff },
-      OR: [{ breakEndsAt: null }, { breakEndsAt: { lt: cutoff } }],
+      OR: [
+        { breakEndsAt: null },
+        { breakEndsAt: { lt: cutoff } },
+        { inLounge: true },
+      ],
     },
     select: {
       id: true,
@@ -98,7 +111,7 @@ export async function endStaleSessions(now = new Date()) {
   });
   for (const s of stale) {
     const lastSign =
-      s.breakEndsAt && s.breakEndsAt > s.lastHeartbeatAt
+      !s.inLounge && s.breakEndsAt && s.breakEndsAt > s.lastHeartbeatAt
         ? s.breakEndsAt
         : s.lastHeartbeatAt;
     await finishSession(s, lastSign);
@@ -121,7 +134,7 @@ export async function startBreak(
   now = new Date(),
 ): Promise<boolean> {
   const open = await getOpenSession(userId);
-  if (!open) return false;
+  if (!open || open.inLounge) return false;
   await db.studySession.update({
     where: { id: open.id },
     data: {
@@ -134,7 +147,28 @@ export async function startBreak(
   return true;
 }
 
-/** End the running break early, or tidy up one that already ran out. */
+/**
+ * Go to the Community Room (SPECS.md §5.3): starts a break without a fixed end (a running timed break is booked
+ * first). The seat stays reserved. Returns false without a seated session.
+ */
+export async function enterLounge(userId: string, now = new Date()) {
+  const open = await getOpenSession(userId);
+  if (!open?.seatId) return false;
+  if (open.inLounge) return true;
+  await db.studySession.update({
+    where: { id: open.id },
+    data: {
+      ...settledBreak(open, now),
+      breakStartedAt: now,
+      breakEndsAt: new Date(now.getTime() + LOUNGE_BREAK_MAX_MS),
+      inLounge: true,
+      lastHeartbeatAt: now,
+    },
+  });
+  return true;
+}
+
+/** End the running break early (or leave the Community Room), or tidy up one that already ran out. */
 export async function endBreak(userId: string, now = new Date()) {
   const open = await getOpenSession(userId);
   if (!open?.breakStartedAt) return;
@@ -153,6 +187,8 @@ export function timerProps(s: SessionTimes, now = new Date()) {
     breakSeconds: s.breakSeconds + (onBreak ? 0 : runningBreakSeconds(s, now)),
     breakStartedAt: onBreak ? s.breakStartedAt!.toISOString() : null,
     breakEndsAt: onBreak ? s.breakEndsAt!.toISOString() : null,
+    /** In the Community Room: the break counts up instead of down. */
+    inLounge: onBreak && s.inLounge,
     initialMinutes: studyMinutes(s, now),
     now: now.toISOString(),
   };

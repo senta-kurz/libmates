@@ -9,6 +9,7 @@ import {
   BREAK_OPTIONS,
   endBreak,
   endStaleSessions,
+  enterLounge,
   finishSession,
   getOpenSession,
   startBreak,
@@ -36,6 +37,8 @@ export async function takeSeat(seatId: string) {
   if (seat.occupiedBy === userId) redirect("/library/desk");
 
   const open = await getOpenSession(userId);
+  // Picking a seat from the Community Room ends the visit: back to studying.
+  if (open?.inLounge) await endBreak(userId);
 
   // Claim atomically: only succeeds if the seat is still free (first one wins).
   const claimed = await db.$transaction(
@@ -116,7 +119,16 @@ export async function takeBreak(minutes: number): Promise<boolean> {
   return ok;
 }
 
-/** End the break early and go back to studying. */
+/** Go to the Community Room: a break until the user leaves it; the seat stays theirs (SPECS.md §5.3). */
+export async function joinCommunityRoom() {
+  const userId = await requireUserId();
+  await endStaleSessions();
+  await enterLounge(userId);
+  revalidatePath("/library");
+  redirect("/library");
+}
+
+/** End the break early (or leave the Community Room) and go back to studying. */
 export async function resumeStudying(): Promise<void> {
   const userId = await getUserId();
   if (!userId) return;

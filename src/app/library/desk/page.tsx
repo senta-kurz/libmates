@@ -10,7 +10,6 @@ import { AppHeader } from "@/components/app-header";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { DeskScene } from "@/components/library/desk-scene";
 import { Heartbeat } from "@/components/library/heartbeat";
-import { ChatPanel } from "@/components/social/chat-panel";
 import { SessionTimer } from "@/components/library/session-timer";
 import { Avatar } from "@/components/social/avatar";
 
@@ -88,7 +87,6 @@ async function DeskContent() {
       </div>
 
       <Heartbeat />
-      <ChatPanel enabled />
       <AutoRefresh />
     </>
   );

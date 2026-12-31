@@ -58,8 +58,8 @@ The first screen after login.
 An isometric overview of the whole library.
 - **Session timer card** (top left): `current session — 00 h 00 min`.
 - Free seats show an orange **Pick seat** bubble. Occupied seats show the occupant's avatar.
-- **Join community room →** bubble on the lounge zone. It's active only while the user is in a session.
-- **Chat** button (bottom left) opens the chat panel: message list, text input, emoji/sticker and image buttons, send button.
+- **Join community room →** bubble on the lounge zone. It's active only while the user has a seat. Clicking it moves the user's avatar into the Community Room (see [§5.3](#53-community-room--p0)).
+- **Chat panel** (bottom left), only while the user is in the Community Room: message list, text input, emoji button, send button. It opens on entering and can be minimised to a **Chat** button. (Image button: P2.)
 - **Quests** button (bottom right) opens the quest overlay.
 - **Desk | Community room** segmented toggle (top centre), visible once the user has a seat.
 - Header: logo, *Shop*, *Settings*, plus a compact **coin balance** chip left of *Shop*.
@@ -119,14 +119,18 @@ Priority: **P0** = MVP, **P1** = soon after, **P2** = later.
   - If A and B are friends and B starts a session, A gets a nudge within 30 seconds (polling), unless A is studying or has muted B.
 
 ### 5.3 Community Room — P0
-- The chat is visible and writable **only while the user has an active session**. That's the FOMO mechanic: you're rewarded with social contact for focusing.
-- If a non-studying user tries to open it, they see a teaser: "Your friends are chatting. Pick a seat to join."
+- Only a user with a seat can enter the Community Room, via **Join community room →** in the library. That's the FOMO mechanic: you're rewarded with social contact for focusing.
+- **Being in the Community Room is a break.** The timer stops and the time there doesn't count towards `duration_minutes`, streaks or quests. The seat stays reserved (it shows a ☕, its lamp is off) and the user's avatar sits in the Community Room instead.
+  - The break has no fixed length. It ends with **Back to studying** on the timer card, by picking another seat, or when the session ends. The inactivity timeout counts from the last heartbeat.
+  - Timed breaks (§5.1) aren't offered while in the Community Room. Entering it ends a running timed break.
+- The chat is visible and writable **only in the Community Room**. Outside it there's no chat panel; leaving the room closes it.
 - Messages have text (max. 500 characters) and emoji. Image upload is **P2**.
 - Messages are kept for 7 days and then deleted. Users can delete their own messages.
 - Users can report a message. Reported messages are hidden from the reporter straight away. *Moderation tools: see Q6.*
 - **Acceptance:**
-  - Ending a session closes the chat panel.
-  - A user without a session can't read or send messages through the UI or the API (the API returns 403).
+  - Leaving the Community Room or ending the session closes the chat panel.
+  - A user who isn't in the Community Room can't read or send messages through the UI or the API (the API returns 403).
+  - Minutes spent in the Community Room don't add to study time.
 
 ### 5.4 Quests (Shared Challenges) — P0
 - A quest has a title, a description, a goal, a deadline and rewards (coins, and optionally tickets).
@@ -178,7 +182,7 @@ This section describes entities, not exact Prisma types. The schema itself lives
 | `users` / `profiles` | id, email, password_hash, display_name, avatar, date_of_birth, coins, tickets, theme, created_at | display_name unique |
 | `friendships` | user_id, friend_id, status (`pending`/`accepted`) | one row per pair |
 | `seats` | id, zone, x, y, occupied_by | static layout + live occupancy |
-| `study_sessions` | user_id, seat_id, started_at, last_heartbeat_at, ended_at, duration_minutes, break_seconds, break_started_at, break_ends_at | at most one open session per user |
+| `study_sessions` | user_id, seat_id, started_at, last_heartbeat_at, ended_at, duration_minutes, break_seconds, break_started_at, break_ends_at, in_lounge | at most one open session per user; `in_lounge` = in the Community Room (open-ended break) |
 | `streaks` | user_id, current_streak, longest_streak, last_study_date | |
 | `challenges` | id, title, description, type, goal_minutes, deadline, reward_coins, reward_tickets | UI name: Quest |
 | `challenge_participants` | challenge_id, user_id, joined_at, progress, rewarded_at | `rewarded_at` makes payout idempotent |

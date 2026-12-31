@@ -7,7 +7,7 @@ import {
   postMessage,
 } from "@/lib/chat";
 
-/** Community Room chat (SPECS.md §5.3). Only users in a study session may read or write: everyone else gets 403. */
+/** Community Room chat (SPECS.md §5.3). Only users in the Community Room may read or write: everyone else gets 403. */
 async function chatUser() {
   const userId = await getUserId();
   if (!userId)
@@ -17,7 +17,7 @@ async function chatUser() {
   if (!(await canUseChat(userId))) {
     return {
       error: Response.json(
-        { error: "Pick a seat to join the chat." },
+        { error: "Join the community room to chat." },
         { status: 403 },
       ),
     };

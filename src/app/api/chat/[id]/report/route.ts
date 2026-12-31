@@ -11,7 +11,7 @@ export async function POST(
     return Response.json({ error: "Not signed in." }, { status: 401 });
   if (!(await canUseChat(userId))) {
     return Response.json(
-      { error: "Pick a seat to join the chat." },
+      { error: "Join the community room to chat." },
       { status: 403 },
     );
   }

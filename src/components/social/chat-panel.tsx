@@ -38,18 +38,13 @@ const EMOJIS = [
   "❤️",
 ];
 
-type Props = {
-  /** True while the user has a study session: only then can they read and write (SPECS.md §5.3). */
-  enabled: boolean;
-};
-
 /**
- * Community Room chat (SPECS.md §5.3, design/Community Room 3.png): a "Chat" button bottom left that opens the chat
- * panel. Without a study session it shows a teaser instead. Polls while open and the tab is visible. Mount it with
- * `key={String(enabled)}` so the panel closes when the session ends.
+ * Community Room chat (SPECS.md §5.3, design/Community Room 3.png). Mount it only while the user is in the
+ * Community Room: it opens right away and can be folded into a "Chat" button bottom left. Polls while open and the
+ * tab is visible.
  */
-export function ChatPanel({ enabled }: Props) {
-  const [open, setOpen] = useState(false);
+export function ChatPanel() {
+  const [open, setOpen] = useState(true);
 
   if (!open) {
     return (
@@ -75,22 +70,25 @@ export function ChatPanel({ enabled }: Props) {
         <button
           type="button"
           onClick={() => setOpen(false)}
-          aria-label="Close chat"
+          aria-label="Minimise chat"
           className="flex size-9 items-center justify-center rounded-full transition hover:bg-panel-active focus-visible:outline-2 focus-visible:outline-ink"
         >
           <CloseIcon />
         </button>
       </header>
-      {enabled ? <Conversation /> : <Teaser />}
+      <Conversation />
     </section>
   );
 }
 
+/** Shown if the server says the user is no longer in the Community Room (e.g. the session ended elsewhere). */
 function Teaser() {
   return (
     <p className="rounded-xl bg-white px-4 py-6 text-center">
       Your friends are chatting.{" "}
-      <span className="whitespace-nowrap">Pick a seat to join.</span>
+      <span className="whitespace-nowrap">
+        Join the community room to chat.
+      </span>
     </p>
   );
 }
