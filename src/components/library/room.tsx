@@ -1,6 +1,10 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { joinCommunityRoom, takeSeat } from "@/app/actions/sessions";
+import {
+  joinCommunityRoom,
+  resumeStudying,
+  takeSeat,
+} from "@/app/actions/sessions";
 import { Avatar } from "@/components/social/avatar";
 import { isRetiredSeat } from "@/lib/seats";
 import { DayNightImage } from "./day-night-image";
@@ -676,6 +680,24 @@ function Seat({
     };
     const mine = seat.occupant.id === meId;
     const name = mine ? "You are" : `${seat.occupant.displayName} is`;
+    // Your own reserved seat takes you back from the Community Room, like "Back to studying" on the timer card.
+    if (mine) {
+      return (
+        <form
+          action={resumeStudying}
+          className="absolute aspect-square"
+          style={reserved}
+        >
+          <button
+            aria-label={`Back to studying at ${label.toLowerCase()}`}
+            title="Back to studying"
+            className="flex size-full items-center justify-center rounded-full bg-panel text-[1.4cqw] leading-none shadow-md ring-4 ring-accent transition hover:-translate-y-0.5 hover:bg-panel-active hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            <span aria-hidden>☕</span>
+          </button>
+        </form>
+      );
+    }
     return (
       <div
         className="absolute flex aspect-square items-center justify-center rounded-full bg-panel text-[1.4cqw] leading-none shadow-md"
