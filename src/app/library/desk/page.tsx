@@ -10,6 +10,8 @@ import { AppHeader } from "@/components/app-header";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { DeskScene } from "@/components/library/desk-scene";
 import { Heartbeat } from "@/components/library/heartbeat";
+import { QuestsButton } from "@/components/gamification/quests-button";
+import { RewardToasts } from "@/components/gamification/reward-toasts";
 import { SessionTimer } from "@/components/library/session-timer";
 import { Avatar } from "@/components/social/avatar";
 
@@ -87,6 +89,8 @@ async function DeskContent() {
       </div>
 
       <Heartbeat />
+      <QuestsButton />
+      <RewardToasts />
       <AutoRefresh />
     </>
   );

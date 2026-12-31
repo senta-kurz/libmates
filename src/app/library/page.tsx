@@ -17,6 +17,8 @@ import { ReplaceUrl } from "@/components/replace-url";
 import { CAMPUS_BOUNDS, ROOM, Room } from "@/components/library/room";
 import { ZoomableStage } from "@/components/library/zoomable-stage";
 import { ChatPanel } from "@/components/social/chat-panel";
+import { QuestsButton } from "@/components/gamification/quests-button";
+import { RewardToasts } from "@/components/gamification/reward-toasts";
 import { NudgeToasts } from "@/components/social/nudge-toasts";
 import { SessionTimer } from "@/components/library/session-timer";
 import { RETIRED_SEAT_IDS } from "@/lib/seats";
@@ -120,6 +122,8 @@ async function LibraryContent({
       {seated ? <Heartbeat /> : <NudgeToasts />}
       {/* The chat exists only in the Community Room (SPECS.md §5.3). */}
       {inLounge && <ChatPanel />}
+      <QuestsButton />
+      <RewardToasts />
       <AutoRefresh intervalMs={15_000} />
     </>
   );

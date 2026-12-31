@@ -140,7 +140,10 @@ Priority: **P0** = MVP, **P1** = soon after, **P2** = later.
 - **Quest types:**
   - `group_total_minutes`: the participants' minutes are added up towards the goal.
   - `single_session_minutes`: each participant needs one session of at least N minutes.
-- Users join with **Join quest**. Only study minutes logged *after* joining count.
+- **The system runs the quests (Q5)** and starts each one over on its own: *Study-Marathon 5h* (+20 coins, +1 ticket) and *Focus buddies* (+10 coins, +1 ticket) every week from Monday 00:00 UTC, *Study-Marathon 3h* (+15 coins) every 3 days.
+- Quests are shared by everyone in the library: a group quest adds up the minutes of all its participants.
+- Users join with **Join quest**. Only study minutes logged *after* joining count. Break time and time in the Community Room never count.
+- *Focus buddies* is per person: each participant who studies one stretch of N minutes without a break gets the reward. Any break (timed or Community Room) ends the stretch.
 - Progress bar and "X days left" are updated live (polling).
 - When the goal is reached before the deadline, every participant gets the reward exactly once, logged as a `user_transaction`.
 - Quests that expire unfinished give no reward.
@@ -221,7 +224,6 @@ This section describes entities, not exact Prisma types. The schema itself lives
 
 | # | Question | Current assumption |
 |---|---|---|
-| Q5 | Who creates quests: only the system, or users as well? | System or seed only for the MVP. |
 | Q6 | How is chat moderated (word filter, report queue, admin role)? | Basic word filter + report flag for the MVP. |
 | Q7 | Does "without a pause" for *Focus buddies* allow short interruptions? | No. It means one uninterrupted session. |
 | Q8 | Is there one shared library for everyone, or one per friend group? | One shared library where friends are highlighted. |
@@ -233,4 +235,5 @@ This section describes entities, not exact Prisma types. The schema itself lives
 | Q1 | Use the mockups' **pixel font** and **light teal panels** everywhere. (Nunito with dark panels was tried on 2026-12-16 and rejected: the pixel look is preferred.) |
 | Q2 | A streak day needs **25 minutes** of study. |
 | Q3 | A **ticket** is a one-time store discount (20 %). |
+| Q5 | Only the system creates quests, from fixed templates that repeat per period (§5.4). |
 | Q4 | The **coin balance** is shown on the profile card, in the room header and on the vending-machine display. |

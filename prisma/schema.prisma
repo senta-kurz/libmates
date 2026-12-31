@@ -104,20 +104,25 @@ model Seat {
 }
 
 model StudySession {
-  id              String    @id @default(cuid())
-  userId          String    @map("user_id")
-  seatId          String?   @map("seat_id")
-  startedAt       DateTime  @default(now()) @map("started_at")
-  lastHeartbeatAt DateTime  @default(now()) @map("last_heartbeat_at")
-  endedAt         DateTime? @map("ended_at")
-  durationMinutes Int?      @map("duration_minutes")
+  id                    String    @id @default(cuid())
+  userId                String    @map("user_id")
+  seatId                String?   @map("seat_id")
+  startedAt             DateTime  @default(now()) @map("started_at")
+  lastHeartbeatAt       DateTime  @default(now()) @map("last_heartbeat_at")
+  endedAt               DateTime? @map("ended_at")
+  durationMinutes       Int?      @map("duration_minutes")
   /// Finished breaks, in seconds. Not counted as study time.
-  breakSeconds    Int       @default(0) @map("break_seconds")
+  breakSeconds          Int       @default(0) @map("break_seconds")
   /// Running break (both set) or none (both null). Ends on its own at breakEndsAt.
-  breakStartedAt  DateTime? @map("break_started_at")
-  breakEndsAt     DateTime? @map("break_ends_at")
+  breakStartedAt        DateTime? @map("break_started_at")
+  breakEndsAt           DateTime? @map("break_ends_at")
   /// In the Community Room (SPECS.md §5.3): a break without a fixed end; the seat stays reserved.
-  inLounge        Boolean   @default(false) @map("in_lounge")
+  inLounge              Boolean   @default(false) @map("in_lounge")
+  /// Start of the current stretch without a break (for "study 1h without a pause", SPECS.md §5.4). Set to the
+  /// break's end when a break starts, so a timed break that runs out resumes the stretch on its own.
+  stretchStartedAt      DateTime  @default(now()) @map("stretch_started_at")
+  /// Longest finished stretch without a break, in seconds.
+  longestStretchSeconds Int       @default(0) @map("longest_stretch_seconds")
 
   user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   seat Seat? @relation(fields: [seatId], references: [id], onDelete: SetNull)

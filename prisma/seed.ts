@@ -6,8 +6,6 @@ const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL }),
 });
 
-const DAY = 24 * 60 * 60 * 1000;
-
 async function main() {
   // Seats: 12 study desks (x/y map to a table in src/components/library/room.tsx; some are retired, see src/lib/seats.ts) + 4 lounge spots.
   const seats = [
@@ -62,45 +60,9 @@ async function main() {
     });
   }
 
-  const challenges = [
-    {
-      id: "quest-marathon-5h",
-      title: "Study-Marathon",
-      description: "study together for 5h",
-      type: "group_total_minutes",
-      goalMinutes: 300,
-      deadline: new Date(Date.now() + 2 * DAY),
-      rewardCoins: 20,
-      rewardTickets: 1,
-    },
-    {
-      id: "quest-focus-buddies",
-      title: "Focus buddies",
-      description: "study 1h without a pause",
-      type: "single_session_minutes",
-      goalMinutes: 60,
-      deadline: new Date(Date.now() + 5 * DAY),
-      rewardCoins: 10,
-      rewardTickets: 1,
-    },
-    {
-      id: "quest-marathon-3h",
-      title: "Study-Marathon",
-      description: "study together for 3h",
-      type: "group_total_minutes",
-      goalMinutes: 180,
-      deadline: new Date(Date.now() + 7 * DAY),
-      rewardCoins: 15,
-      rewardTickets: 0,
-    },
-  ] as const;
-  for (const c of challenges) {
-    await db.challenge.upsert({ where: { id: c.id }, update: {}, create: c });
-  }
+  // Quests aren't seeded: src/lib/quests.ts creates them per period on its own.
 
-  console.log(
-    `Seeded ${seats.length} seats, ${items.length} store items, ${challenges.length} quests.`,
-  );
+  console.log(`Seeded ${seats.length} seats, ${items.length} store items.`);
 }
 
 main()

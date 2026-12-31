@@ -20,6 +20,8 @@ export type SessionTimes = {
   breakStartedAt: Date | null;
   breakEndsAt: Date | null;
   inLounge: boolean;
+  stretchStartedAt: Date;
+  longestStretchSeconds: number;
 };
 
 type OpenSession = SessionTimes & { id: string; userId: string };
@@ -30,6 +32,8 @@ export const sessionTimesSelect = {
   breakStartedAt: true,
   breakEndsAt: true,
   inLounge: true,
+  stretchStartedAt: true,
+  longestStretchSeconds: true,
 } as const;
 
 /** Seconds of the current break that have passed by `now` (0 if there is none). A break stops at breakEndsAt. */
@@ -42,6 +46,20 @@ function runningBreakSeconds(s: SessionTimes, now: Date): number {
 /** True while a break is running at `now`. */
 export function isOnBreak(s: SessionTimes, now = new Date()): boolean {
   return Boolean(s.breakStartedAt && s.breakEndsAt && s.breakEndsAt > now);
+}
+
+/**
+ * Seconds of the current stretch without a break at `at` (0 during a break). A break moves stretchStartedAt to its
+ * end, so the stretch resumes on its own when a timed break runs out (SPECS.md §5.4, "without a pause").
+ */
+export function stretchSeconds(s: SessionTimes, at: Date): number {
+  if (isOnBreak(s, at)) return 0;
+  return Math.max(0, (at.getTime() - s.stretchStartedAt.getTime()) / 1000);
+}
+
+/** The stretch ends now: fold it into the longest one. */
+function closedStretch(s: SessionTimes, at: Date) {
+  return Math.max(s.longestStretchSeconds, Math.round(stretchSeconds(s, at)));
 }
 
 /** Whole minutes studied by `now`: time since the start minus all breaks. */
@@ -74,6 +92,7 @@ export async function finishSession(session: OpenSession, endedAt: Date) {
           data: {
             endedAt,
             durationMinutes: duration,
+            longestStretchSeconds: closedStretch(session, endedAt),
             ...settledBreak(session, endedAt),
           },
         }),
@@ -141,6 +160,8 @@ export async function startBreak(
       ...settledBreak(open, now), // books an earlier break that already ran out
       breakStartedAt: now,
       breakEndsAt: new Date(now.getTime() + minutes * 60_000),
+      longestStretchSeconds: closedStretch(open, now),
+      stretchStartedAt: new Date(now.getTime() + minutes * 60_000),
       lastHeartbeatAt: now,
     },
   });
@@ -162,6 +183,8 @@ export async function enterLounge(userId: string, now = new Date()) {
       breakStartedAt: now,
       breakEndsAt: new Date(now.getTime() + LOUNGE_BREAK_MAX_MS),
       inLounge: true,
+      longestStretchSeconds: closedStretch(open, now),
+      stretchStartedAt: new Date(now.getTime() + LOUNGE_BREAK_MAX_MS),
       lastHeartbeatAt: now,
     },
   });
@@ -174,7 +197,12 @@ export async function endBreak(userId: string, now = new Date()) {
   if (!open?.breakStartedAt) return;
   await db.studySession.update({
     where: { id: open.id },
-    data: { ...settledBreak(open, now), lastHeartbeatAt: now },
+    data: {
+      ...settledBreak(open, now),
+      // Cut short: the next stretch starts now (a break that ran out already set its end as the start).
+      ...(isOnBreak(open, now) ? { stretchStartedAt: now } : {}),
+      lastHeartbeatAt: now,
+    },
   });
 }
 
