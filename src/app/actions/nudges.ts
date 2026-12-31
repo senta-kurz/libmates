@@ -22,7 +22,7 @@ export async function setNudgesMuted(muted: boolean) {
       ? [db.notification.updateMany({ where: { userId, type: "friend_started", read: false }, data: { read: true } })]
       : []),
   ]);
-  revalidatePath("/");
+  revalidatePath("/", "layout"); // Home and Settings show the switch
 }
 
 /** Mute or unmute nudges from one friend. The flag sits on my side of the friendship row. */

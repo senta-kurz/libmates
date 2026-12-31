@@ -41,7 +41,7 @@ async function LibraryContent({
       searchParams,
       db.user.findUnique({
         where: { id: userId },
-        select: { coins: true, displayName: true, avatar: true },
+        select: { coins: true, displayName: true, avatar: true, theme: true },
       }),
       db.seat.findMany({
         where: { zone: "study", id: { notIn: RETIRED_SEAT_IDS } },
@@ -116,6 +116,7 @@ async function LibraryContent({
           meId={userId}
           friendIds={friendIds}
           viewer={{ seated, inLounge }}
+          theme={user.theme}
         />
       </ZoomableStage>
 

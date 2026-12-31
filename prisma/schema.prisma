@@ -50,7 +50,7 @@ model User {
   dateOfBirth  DateTime @map("date_of_birth") @db.Date
   coins        Int      @default(0)
   tickets      Int      @default(0)
-  theme        Theme    @default(night)
+  theme        Theme    @default(auto) // room art: follow local time, or always day / night (Settings)
   timeZone     String   @default("Europe/Berlin") @map("time_zone")
   nudgesMuted  Boolean  @default(false) @map("nudges_muted")
   deskLayout   Json?    @map("desk_layout") // positions of movable desk items, see src/lib/desk.ts

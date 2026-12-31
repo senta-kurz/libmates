@@ -141,7 +141,15 @@ export default function Home({ searchParams }: PageProps<"/">) {
         >
           LibMates
         </p>
-        <SignOutButton />
+        <div className="flex items-center gap-3">
+          <Link
+            href="/settings"
+            className="flex items-center gap-2 rounded-full bg-panel px-5 py-2.5 shadow-md transition hover:-translate-y-0.5 hover:bg-panel-active"
+          >
+            <span aria-hidden>⚙️</span> Settings
+          </Link>
+          <SignOutButton />
+        </div>
       </header>
       <Suspense fallback={<Panel className="h-32 max-w-md animate-pulse" />}>
         <HomeContent searchParams={searchParams} />

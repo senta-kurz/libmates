@@ -80,7 +80,7 @@ The store is drawn as a vending machine with a 4×4 grid of item slots and a key
 - The machine's small display (top of the keypad) shows the selected item and its price. If a ticket is applied, it shows the discounted price.
 
 ### 4.5 Settings *(no mockup yet)*
-Profile (name, avatar), theme (day or night), notification preferences, data export, account deletion, logout.
+Reached from Home (⚙️ Settings). Profile (display name; avatars come with the store), library look (Auto by local time, Day, Night), nudges on/off, data export (JSON download), account deletion (password + confirmation), logout.
 
 ### 4.6 Auth *(no mockup yet)*
 Register (email, password, display name, date of birth, privacy consent), log in, reset password.
@@ -173,7 +173,7 @@ Priority: **P0** = MVP, **P1** = soon after, **P2** = later.
 - Browser push notifications are **P2**.
 
 ### 5.8 Day/night theme — P1
-- Night is the default. The user can switch in Settings, or the theme can follow the local time of day.
+- By default the room art follows the local time (night from 18:00 to 7:00). In Settings the user can pick always day or always night instead.
 - Library art comes in a day and a night variant.
 
 ## 6. Data model (conceptual)

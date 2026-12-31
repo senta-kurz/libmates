@@ -18,7 +18,11 @@ function subscribe(onChange: () => void) {
   return () => clearInterval(id);
 }
 
+export type ThemeMode = "auto" | "day" | "night";
+
 type Props = {
+  /** The user's choice in Settings: follow the local time (default), or always day / night. */
+  mode?: ThemeMode;
   day: string;
   night: string;
   width: number;
@@ -30,12 +34,21 @@ type Props = {
  * Artwork in its day or night version by the visitor's local time. The server cannot know that time, so nothing is
  * rendered there and only the right image loads in the browser (never both).
  */
-export function DayNightImage({ day, night, width, height, className }: Props) {
-  const phase = useSyncExternalStore<"day" | "night" | null>(
+export function DayNightImage({
+  mode = "auto",
+  day,
+  night,
+  width,
+  height,
+  className,
+}: Props) {
+  const clock = useSyncExternalStore<"day" | "night" | null>(
     subscribe,
     () => (isNight() ? "night" : "day"),
     () => null,
   );
+  // A fixed choice renders on the server too; "auto" waits for the browser's clock.
+  const phase = mode === "auto" ? clock : mode;
   if (!phase) return null;
   return (
     <Image

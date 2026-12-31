@@ -7,6 +7,7 @@ import {
 } from "@/app/actions/sessions";
 import { Avatar } from "@/components/social/avatar";
 import { isRetiredSeat } from "@/lib/seats";
+import type { ThemeMode } from "./day-night-image";
 import { DayNightImage } from "./day-night-image";
 
 export type RoomSeat = {
@@ -34,6 +35,8 @@ type RoomProps = {
   friendIds: Set<string>;
   /** The viewer's own state: the "Join community room" button needs a seat and shows only outside the room. */
   viewer: { seated: boolean; inLounge: boolean };
+  /** Day or night art (Settings). */
+  theme: ThemeMode;
 };
 
 /** public/library/room-<md5 prefix>.svg in SVG units. The file name carries a content hash so a new room drawing is never hidden by a cached old one: rename it when the art changes. */
@@ -304,7 +307,14 @@ type Drawable = {
  * Furniture is drawn back to front (by a + b), so a table hides only what stands behind it. Seats come last, in
  * front of all furniture, so avatars and "+" buttons are never covered.
  */
-export function Room({ seats, lounge, meId, friendIds, viewer }: RoomProps) {
+export function Room({
+  seats,
+  lounge,
+  meId,
+  friendIds,
+  viewer,
+  theme,
+}: RoomProps) {
   // A lamp is lit while someone works at its table, not while they are in the Community Room.
   const occupiedTables = new Set(
     seats.filter((s) => s.occupant && !s.inLounge).map((s) => tableIndex(s)),
@@ -371,6 +381,7 @@ export function Room({ seats, lounge, meId, friendIds, viewer }: RoomProps) {
         }}
       >
         <DayNightImage
+          mode={theme}
           day={CAMPUS.src}
           night={CAMPUS.nightSrc}
           width={1344}
@@ -379,6 +390,7 @@ export function Room({ seats, lounge, meId, friendIds, viewer }: RoomProps) {
         />
       </div>
       <DayNightImage
+        mode={theme}
         day="/library/room-29038c7f.svg"
         night="/library/room-dark-662dd965.svg"
         width={ROOM.w}
