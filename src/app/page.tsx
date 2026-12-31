@@ -36,7 +36,6 @@ async function HomeContent({
         displayName: true,
         avatar: true,
         coins: true,
-        tickets: true,
         timeZone: true,
         nudgesMuted: true,
         streak: { select: { currentStreak: true, lastStudyDate: true } },
@@ -81,18 +80,6 @@ async function HomeContent({
                 <CoinIcon /> {user.coins}
                 <span className="sr-only"> coins</span>
               </span>
-              {user.tickets > 0 && (
-                <span
-                  className="rounded-full bg-white px-3 py-1"
-                  title="Store discount tickets"
-                >
-                  <span aria-hidden className="text-ticket">
-                    ▰
-                  </span>{" "}
-                  {user.tickets}
-                  <span className="sr-only"> discount tickets</span>
-                </span>
-              )}
             </div>
           </div>
         </Panel>

@@ -23,7 +23,6 @@ const TEMPLATES: {
   goalMinutes: number;
   periodDays: number;
   rewardCoins: number;
-  rewardTickets: number;
 }[] = [
   {
     key: "marathon-5h",
@@ -33,7 +32,6 @@ const TEMPLATES: {
     goalMinutes: 300,
     periodDays: 7,
     rewardCoins: 20,
-    rewardTickets: 1,
   },
   {
     key: "focus-buddies",
@@ -43,7 +41,6 @@ const TEMPLATES: {
     goalMinutes: 60,
     periodDays: 7,
     rewardCoins: 10,
-    rewardTickets: 1,
   },
   {
     key: "marathon-3h",
@@ -53,7 +50,6 @@ const TEMPLATES: {
     goalMinutes: 180,
     periodDays: 3,
     rewardCoins: 15,
-    rewardTickets: 0,
   },
 ];
 
@@ -66,7 +62,6 @@ export type QuestView = {
   goalMinutes: number;
   deadline: string;
   rewardCoins: number;
-  rewardTickets: number;
   joined: boolean;
   /** Group quests: everyone's minutes together. "Without a pause" quests: your longest stretch. */
   progressMinutes: number;
@@ -90,7 +85,6 @@ async function ensureCurrentQuests(now: Date) {
         goalMinutes: t.goalMinutes,
         deadline: new Date(EPOCH + (index + 1) * period),
         rewardCoins: t.rewardCoins,
-        rewardTickets: t.rewardTickets,
       };
     }),
   });
@@ -150,7 +144,6 @@ async function loadQuests(now: Date) {
       goalMinutes: true,
       deadline: true,
       rewardCoins: true,
-      rewardTickets: true,
       completedAt: true,
       participants: {
         select: { userId: true, joinedAt: true, rewardedAt: true },
@@ -226,12 +219,10 @@ async function reward(q: LoadedQuest, userId: string, progress: number) {
       data: { rewardedAt: now, progress },
     });
     if (count === 0) return; // paid already (e.g. by a parallel request)
+    // Coins only: tickets come with the store (P1), quests made earlier may still carry reward_tickets.
     await tx.user.update({
       where: { id: userId },
-      data: {
-        coins: { increment: q.rewardCoins },
-        tickets: { increment: q.rewardTickets },
-      },
+      data: { coins: { increment: q.rewardCoins } },
     });
     await tx.userTransaction.create({
       data: {
@@ -241,15 +232,11 @@ async function reward(q: LoadedQuest, userId: string, progress: number) {
         refId: q.id,
       },
     });
-    const tickets =
-      q.rewardTickets > 0
-        ? ` +${q.rewardTickets} ticket${q.rewardTickets > 1 ? "s" : ""}`
-        : "";
     await tx.notification.create({
       data: {
         userId,
         type: "quest_completed",
-        message: `Quest complete: ${q.title} (${q.description}) · +${q.rewardCoins} coins${tickets}`,
+        message: `Quest complete: ${q.title} (${q.description}) · +${q.rewardCoins} coins`,
       },
     });
   });
@@ -320,7 +307,6 @@ export async function getQuests(
         goalMinutes: q.goalMinutes,
         deadline: q.deadline.toISOString(),
         rewardCoins: q.rewardCoins,
-        rewardTickets: q.rewardTickets,
         joined: Boolean(me),
         progressMinutes: Math.min(value, q.goalMinutes),
         done: Boolean(me?.rewardedAt),

@@ -121,22 +121,13 @@ export function QuestList({
                 <span className="text-accent">+{q.rewardCoins}</span>
                 <span className="sr-only"> coins</span>
               </span>
-              {q.rewardTickets > 0 && (
-                <span>
-                  <span aria-hidden className="text-ticket">
-                    ▰
-                  </span>{" "}
-                  <span className="text-ticket">+{q.rewardTickets}</span>
-                  <span className="sr-only"> discount ticket</span>
-                </span>
-              )}
             </div>
           ) : (
             <button
               type="button"
               disabled={pending}
               onClick={() => join(q.id)}
-              title={`Reward: ${q.rewardCoins} coins${q.rewardTickets ? ` + ${q.rewardTickets} ticket` : ""}`}
+              title={`Reward: ${q.rewardCoins} coins`}
               className="rounded-full bg-accent px-4 py-1.5 text-ink shadow-md transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:translate-y-0 disabled:opacity-60"
             >
               Join Quest

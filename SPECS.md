@@ -133,14 +133,14 @@ Priority: **P0** = MVP, **P1** = soon after, **P2** = later.
   - Minutes spent in the Community Room don't add to study time.
 
 ### 5.4 Quests (Shared Challenges) — P0
-- A quest has a title, a description, a goal, a deadline and rewards (coins, and optionally tickets).
+- A quest has a title, a description, a goal, a deadline and a coin reward. (Ticket rewards come with the store, P1.)
 - Example quests from the mockups:
   - *Study-Marathon*: "study together for 5h" (the group's combined minutes).
   - *Focus buddies*: "study 1h without a pause" (one uninterrupted session of at least 60 minutes per participant).
 - **Quest types:**
   - `group_total_minutes`: the participants' minutes are added up towards the goal.
   - `single_session_minutes`: each participant needs one session of at least N minutes.
-- **The system runs the quests (Q5)** and starts each one over on its own: *Study-Marathon 5h* (+20 coins, +1 ticket) and *Focus buddies* (+10 coins, +1 ticket) every week from Monday 00:00 UTC, *Study-Marathon 3h* (+15 coins) every 3 days.
+- **The system runs the quests (Q5)** and starts each one over on its own: *Study-Marathon 5h* (+20 coins) and *Focus buddies* (+10 coins) every week from Monday 00:00 UTC, *Study-Marathon 3h* (+15 coins) every 3 days.
 - Quests are shared by everyone in the library: a group quest adds up the minutes of all its participants.
 - Users join with **Join quest**. Only study minutes logged *after* joining count. Break time and time in the Community Room never count.
 - *Focus buddies* is per person: each participant who studies one stretch of N minutes without a break gets the reward. Any break (timed or Community Room) ends the stretch.
