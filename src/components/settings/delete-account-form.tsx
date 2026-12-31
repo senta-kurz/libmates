@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { signOut } from "next-auth/react";
+import { useActionState } from "react";
 import { Field, FormError } from "@/components/ui/form";
 import { deleteAccount, type SettingsState } from "@/app/settings/actions";
 
@@ -11,24 +10,6 @@ export function DeleteAccountForm() {
     deleteAccount,
     { status: "idle" },
   );
-
-  // Deleted: finish signing out, then go to the login page.
-  useEffect(() => {
-    if (state.status !== "deleted") return;
-    const id = window.setTimeout(
-      () => signOut({ callbackUrl: "/login" }),
-      1500,
-    );
-    return () => window.clearTimeout(id);
-  }, [state.status]);
-
-  if (state.status === "deleted") {
-    return (
-      <p role="status" className="rounded-xl bg-white px-4 py-3">
-        Your account and your data have been deleted. Goodbye!
-      </p>
-    );
-  }
 
   const errors = state.status === "error" ? state.fieldErrors : undefined;
   return (

@@ -91,10 +91,10 @@ async function HomeContent({
         <Panel className="flex min-h-56 flex-col items-center justify-center gap-5 bg-[repeating-linear-gradient(90deg,#e9c08f_0_46px,#e2b582_46px_48px)] text-center">
           <Link
             href={roomLink.href}
-            className="rounded-2xl bg-panel px-8 py-5 text-2xl shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
+            className="flex items-center gap-3 rounded-2xl bg-panel px-8 py-5 text-2xl shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
           >
             {roomLink.label}
-            <ArrowIcon className="mx-auto mt-1 block" />
+            <ArrowIcon />
           </Link>
           {studyingFriends.length > 0 && (
             <div className="flex items-center gap-2 rounded-full bg-panel/90 px-3 py-1.5 shadow">

@@ -3,6 +3,7 @@
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import { getUserId } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -15,7 +16,6 @@ import {
 export type SettingsState =
   | { status: "idle" }
   | { status: "saved" }
-  | { status: "deleted" }
   | { status: "error"; message?: string; fieldErrors?: FieldErrors };
 
 /** Change the display name (unique, same rules as at sign-up). */
@@ -63,7 +63,7 @@ export async function setTheme(theme: "auto" | "day" | "night") {
 /**
  * Delete the account (SPECS.md §7): removes the user with their friendships, sessions, chat messages, quests,
  * notifications and items (database cascades); coin ledger rows stay but lose their user (anonymised). Needs the
- * password again. Clears the session cookie; the client then finishes the sign-out.
+ * password again. Clears the session cookie and sends the browser to the login page.
  */
 export async function deleteAccount(
   _prev: SettingsState,
@@ -103,5 +103,6 @@ export async function deleteAccount(
   ]) {
     jar.delete(name);
   }
-  return { status: "deleted" };
+  // The session is gone; the login page says goodbye.
+  redirect("/login?deleted=1");
 }
