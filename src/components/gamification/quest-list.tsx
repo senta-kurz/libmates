@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { fetchQuests, joinQuest } from "@/app/actions/quests";
 import type { QuestView } from "@/lib/quests";
+import { CoinIcon } from "./coin-icon";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -116,9 +117,7 @@ export function QuestList({
               aria-label="Reward"
             >
               <span>
-                <span aria-hidden className="text-coin">
-                  ●
-                </span>{" "}
+                <CoinIcon />{" "}
                 <span className="text-accent">+{q.rewardCoins}</span>
                 <span className="sr-only"> coins</span>
               </span>

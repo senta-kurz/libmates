@@ -16,6 +16,7 @@ import { FriendsPanel } from "@/components/social/friends-panel";
 import { NudgeToasts } from "@/components/social/nudge-toasts";
 import { QuestList } from "@/components/gamification/quest-list";
 import { RewardToasts } from "@/components/gamification/reward-toasts";
+import { CoinIcon } from "@/components/gamification/coin-icon";
 
 // Home (SPECS.md §4.1, design/Home.png).
 
@@ -77,10 +78,7 @@ async function HomeContent({
                 <span className="sr-only"> day streak</span>
               </span>
               <span className="rounded-full bg-white px-3 py-1" title="Coins">
-                <span aria-hidden className="text-coin">
-                  ●
-                </span>{" "}
-                {user.coins}
+                <CoinIcon /> {user.coins}
                 <span className="sr-only"> coins</span>
               </span>
               {user.tickets > 0 && (
