@@ -190,18 +190,6 @@ function Conversation() {
     }
   };
 
-  const remove = async (message: ChatMessage) => {
-    try {
-      await apply(
-        await fetch(`/api/chat/${encodeURIComponent(message.id)}`, {
-          method: "DELETE",
-        }),
-      );
-    } catch {
-      setError("Couldn't delete. Check your connection.");
-    }
-  };
-
   const report = async (message: ChatMessage) => {
     if (
       !window.confirm(
@@ -256,12 +244,7 @@ function Conversation() {
           </li>
         ) : (
           messages.map((m) => (
-            <Message
-              key={m.id}
-              message={m}
-              onDelete={remove}
-              onReport={report}
-            />
+            <Message key={m.id} message={m} onReport={report} />
           ))
         )}
       </ol>
@@ -342,11 +325,9 @@ function Conversation() {
 
 function Message({
   message,
-  onDelete,
   onReport,
 }: {
   message: ChatMessage;
-  onDelete: (m: ChatMessage) => void;
   onReport: (m: ChatMessage) => void;
 }) {
   const { author, mine } = message;
@@ -368,20 +349,18 @@ function Message({
         </span>
         <p className="break-words whitespace-pre-wrap">{message.body}</p>
       </div>
-      {/* Shown on hover or keyboard focus, so the bubbles stay clean. */}
-      <button
-        type="button"
-        onClick={() => (mine ? onDelete(message) : onReport(message))}
-        aria-label={
-          mine
-            ? "Delete my message"
-            : `Report message from ${author.displayName}`
-        }
-        title={mine ? "Delete" : "Report"}
-        className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted opacity-0 transition group-hover:opacity-100 hover:bg-panel-active hover:text-ink focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ink [@media(hover:none)]:opacity-100"
-      >
-        {mine ? <TrashIcon /> : <FlagIcon />}
-      </button>
+      {/* Others' messages can be reported. Shown on hover or keyboard focus, so the bubbles stay clean. */}
+      {!mine && (
+        <button
+          type="button"
+          onClick={() => onReport(message)}
+          aria-label={`Report message from ${author.displayName}`}
+          title="Report"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted opacity-0 transition group-hover:opacity-100 hover:bg-panel-active hover:text-ink focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ink [@media(hover:none)]:opacity-100"
+        >
+          <FlagIcon />
+        </button>
+      )}
     </li>
   );
 }
@@ -423,11 +402,6 @@ const SmileIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="9" />
     <path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" />
-  </Icon>
-);
-const TrashIcon = () => (
-  <Icon size={18}>
-    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
   </Icon>
 );
 const FlagIcon = () => (

@@ -125,7 +125,7 @@ Priority: **P0** = MVP, **P1** = soon after, **P2** = later.
   - Timed breaks (§5.1) aren't offered while in the Community Room. Entering it ends a running timed break.
 - The chat is visible and writable **only in the Community Room**. Outside it there's no chat panel; leaving the room closes it.
 - Messages have text (max. 500 characters) and emoji. Image upload is **P2**.
-- Messages are kept for 7 days and then deleted. Users can delete their own messages.
+- Messages are kept for 7 days and then deleted. Users can't delete or edit their messages.
 - Users can report a message. Reported messages are hidden from the reporter straight away. *Moderation tools: see Q6.*
 - **Acceptance:**
   - Leaving the Community Room or ending the session closes the chat panel.

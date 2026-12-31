@@ -111,15 +111,6 @@ export async function postMessage(userId: string, body: string) {
   return true;
 }
 
-/** Soft-delete one of the user's own messages. Returns false if it isn't theirs. */
-export async function deleteOwnMessage(userId: string, messageId: string) {
-  const { count } = await db.communityRoomMessage.updateMany({
-    where: { id: messageId, userId, deletedAt: null },
-    data: { deletedAt: new Date() },
-  });
-  return count > 0;
-}
-
 /** Report someone else's message: hidden for the reporter from now on, flagged for moderation. */
 export async function reportMessage(userId: string, messageId: string) {
   const message = await db.communityRoomMessage.findUnique({

@@ -268,21 +268,21 @@ function seatFloor(seat: RoomSeat) {
 }
 
 /**
- * Where Community Room visitors are drawn, in order: on the sofa, on the bean bags, then on the free floor (only
- * a ≤ 3 is visible; the solid wall hides the rest). Beyond six visitors the spots are reused, shifted a little.
+ * Where Community Room visitors are drawn, in order: on the bean bags, then on the open floor in the middle of the
+ * room, clear of the glass wall (only a ≤ 3 is visible; the solid wall hides the rest). Beyond five visitors the
+ * spots are reused, shifted a little.
  */
 const LOUNGE_SPOTS = [
-  { a: 2.25, b: -0.45 },
-  { a: 2.25, b: -1.05 },
   { a: 2.42, b: -1.55 },
   { a: 2.75, b: -1.75 },
-  { a: 2.7, b: -1.05 },
-  { a: 2.95, b: -0.85 },
+  { a: 2.62, b: -1.15 },
+  { a: 2.95, b: -1.4 },
+  { a: 2.92, b: -0.95 },
 ];
 function loungeSpot(i: number) {
   const s = LOUNGE_SPOTS[i % LOUNGE_SPOTS.length];
   const round = Math.floor(i / LOUNGE_SPOTS.length);
-  return { a: s.a + 0.08 * round, b: s.b + 0.12 * round };
+  return { a: s.a + 0.06 * round, b: s.b + 0.1 * round };
 }
 
 /** Added to a seat's depth so seats sort after every piece of furniture. */
