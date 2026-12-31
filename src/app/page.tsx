@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ArrowIcon, SettingsIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUserId } from "@/lib/auth";
@@ -93,9 +94,7 @@ async function HomeContent({
             className="rounded-2xl bg-panel px-8 py-5 text-2xl shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
           >
             {roomLink.label}
-            <span aria-hidden className="block">
-              →
-            </span>
+            <ArrowIcon className="mx-auto mt-1 block" />
           </Link>
           {studyingFriends.length > 0 && (
             <div className="flex items-center gap-2 rounded-full bg-panel/90 px-3 py-1.5 shadow">
@@ -146,7 +145,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
             href="/settings"
             className="flex items-center gap-2 rounded-full bg-panel px-5 py-2.5 shadow-md transition hover:-translate-y-0.5 hover:bg-panel-active"
           >
-            <span aria-hidden>⚙️</span> Settings
+            <SettingsIcon /> Settings
           </Link>
           <SignOutButton />
         </div>

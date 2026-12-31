@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowIcon } from "@/components/ui/icons";
 import {
   useCallback,
   useEffect,
@@ -315,7 +316,7 @@ function Conversation() {
             aria-label="Send"
             className="flex size-10 items-center justify-center rounded-full border-2 border-ink transition hover:bg-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-40"
           >
-            <SendIcon />
+            <ArrowIcon direction="up" className="text-xl" />
           </button>
         </div>
       </form>
@@ -391,11 +392,6 @@ const ChatIcon = () => (
 const CloseIcon = () => (
   <Icon>
     <path d="M6 6l12 12M18 6 6 18" />
-  </Icon>
-);
-const SendIcon = () => (
-  <Icon>
-    <path d="M12 19V5M6 11l6-6 6 6" />
   </Icon>
 );
 const SmileIcon = () => (

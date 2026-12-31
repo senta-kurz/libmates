@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ArrowIcon } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 import {
   joinCommunityRoom,
@@ -441,7 +442,7 @@ export function Room({
           }}
         >
           <button className="rounded-full bg-panel px-4 py-1.5 text-sm whitespace-nowrap text-ink shadow-md transition hover:-translate-y-0.5 hover:bg-panel-active hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
-            Join community room <span aria-hidden>→</span>
+            Join community room <ArrowIcon />
           </button>
         </form>
       ) : (

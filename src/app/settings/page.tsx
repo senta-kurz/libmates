@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ArrowIcon, SettingsIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -109,15 +110,15 @@ export default function SettingsPage() {
           >
             LibMates
           </p>
-          <h1 className="rounded-2xl bg-panel px-5 py-2 text-2xl shadow-lg">
-            Settings
+          <h1 className="flex items-center gap-2 rounded-2xl bg-panel px-5 py-2 text-2xl shadow-lg">
+            <SettingsIcon /> Settings
           </h1>
         </div>
         <Link
           href="/"
-          className="rounded-full bg-panel px-5 py-2.5 shadow-md transition hover:-translate-y-0.5 hover:bg-panel-active"
+          className="flex items-center gap-2 rounded-full bg-panel px-5 py-2.5 shadow-md transition hover:-translate-y-0.5 hover:bg-panel-active"
         >
-          <span aria-hidden>←</span> Home
+          <ArrowIcon direction="left" /> Home
         </Link>
       </header>
       <Suspense fallback={<Panel className="h-32 max-w-md animate-pulse" />}>
