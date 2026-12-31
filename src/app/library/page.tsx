@@ -15,6 +15,7 @@ import { Heartbeat } from "@/components/library/heartbeat";
 import { ReplaceUrl } from "@/components/replace-url";
 import { CAMPUS_BOUNDS, ROOM, Room } from "@/components/library/room";
 import { ZoomableStage } from "@/components/library/zoomable-stage";
+import { ChatPanel } from "@/components/social/chat-panel";
 import { NudgeToasts } from "@/components/social/nudge-toasts";
 import { SessionTimer } from "@/components/library/session-timer";
 import { RETIRED_SEAT_IDS } from "@/lib/seats";
@@ -103,6 +104,8 @@ async function LibraryContent({
       </ZoomableStage>
 
       {seated ? <Heartbeat /> : <NudgeToasts />}
+      {/* Remounts (and closes) when the session starts or ends. */}
+      <ChatPanel key={String(seated)} enabled={seated} />
       <AutoRefresh intervalMs={15_000} />
     </>
   );

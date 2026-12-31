@@ -183,6 +183,7 @@ This section describes entities, not exact Prisma types. The schema itself lives
 | `challenges` | id, title, description, type, goal_minutes, deadline, reward_coins, reward_tickets | UI name: Quest |
 | `challenge_participants` | challenge_id, user_id, joined_at, progress, rewarded_at | `rewarded_at` makes payout idempotent |
 | `community_room_messages` | id, user_id, body, created_at, deleted_at, reported | 7-day retention |
+| `community_room_message_reports` | message_id, user_id, created_at | who reported what; hides the message for the reporter |
 | `notifications` | user_id, type, message, read, created_at | |
 | `store_items` | id, name, type, price_coins, asset | |
 | `user_items` | user_id, item_id, quantity, equipped | |

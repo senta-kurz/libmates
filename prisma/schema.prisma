@@ -57,15 +57,16 @@ model User {
   consentedAt  DateTime @map("consented_at") // privacy policy + terms accepted (GDPR proof)
   createdAt    DateTime @default(now()) @map("created_at")
 
-  friendshipsSent     Friendship[]           @relation("FriendshipUser")
-  friendshipsReceived Friendship[]           @relation("FriendshipFriend")
+  friendshipsSent     Friendship[]                 @relation("FriendshipUser")
+  friendshipsReceived Friendship[]                 @relation("FriendshipFriend")
   sessions            StudySession[]
   streak              Streak?
   seat                Seat?
   challenges          ChallengeParticipant[]
   messages            CommunityRoomMessage[]
-  notifications       Notification[]         @relation("NotificationUser")
-  notificationsCaused Notification[]         @relation("NotificationActor")
+  messageReports      CommunityRoomMessageReport[]
+  notifications       Notification[]               @relation("NotificationUser")
+  notificationsCaused Notification[]               @relation("NotificationActor")
   items               UserItem[]
   transactions        UserTransaction[]
 
@@ -175,10 +176,26 @@ model CommunityRoomMessage {
   createdAt DateTime  @default(now()) @map("created_at")
   deletedAt DateTime? @map("deleted_at")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user    User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reports CommunityRoomMessageReport[]
 
   @@index([createdAt])
   @@map("community_room_messages")
+}
+
+/// Who reported which chat message (SPECS.md §5.3): hides it for the reporter at once; `reported` on the message
+/// marks it for moderation (Q6).
+model CommunityRoomMessageReport {
+  messageId String   @map("message_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  message CommunityRoomMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+  @@index([userId])
+  @@map("community_room_message_reports")
 }
 
 model Notification {
