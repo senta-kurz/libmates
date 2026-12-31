@@ -15,33 +15,33 @@ type AppHeaderProps = {
 export function AppHeader({ user, tab, seated = false }: AppHeaderProps) {
   return (
     // Floats above zoomed room art; only its panels catch the pointer, the gaps let wheel/drag through.
-    <header className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-3 [&>*]:pointer-events-auto">
-      <div className="flex items-center gap-3">
+    <header className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-2 sm:gap-3 [&>*]:pointer-events-auto">
+      <div className="flex items-center gap-2 sm:gap-3">
         <p
           translate="no"
-          className="flex h-14 items-center rounded-2xl bg-panel px-5 text-3xl shadow-lg"
+          className="flex h-11 items-center rounded-2xl bg-panel px-4 text-2xl shadow-lg sm:h-14 sm:px-5 sm:text-3xl"
         >
           LibMates
         </p>
         <Link
           href={tab ? `/?from=${tab}` : "/"}
-          className="flex h-14 items-center gap-2 rounded-full bg-panel pr-5 pl-2 shadow-lg transition hover:-translate-y-0.5 hover:bg-panel-active"
+          className="flex h-11 items-center gap-2 rounded-full bg-panel px-1.5 shadow-lg transition hover:-translate-y-0.5 hover:bg-panel-active sm:h-14 sm:pr-5 sm:pl-2"
         >
           <Avatar name={user.displayName} src={user.avatar} size="sm" />
-          Profile
+          <span className="max-sm:sr-only">Profile</span>
         </Link>
       </div>
 
       {tab && (
         <nav
           aria-label="View"
-          className="flex h-14 overflow-hidden rounded-2xl bg-panel-active text-xl shadow-lg"
+          className="flex h-11 overflow-hidden rounded-2xl bg-panel-active text-lg shadow-lg sm:h-14 sm:text-xl"
         >
           {seated ? (
             <Link
               href="/library/desk"
               aria-current={tab === "desk" ? "page" : undefined}
-              className={`flex items-center px-5 ${tab === "desk" ? "bg-panel" : "hover:bg-panel/60"}`}
+              className={`flex items-center px-4 sm:px-5 ${tab === "desk" ? "bg-panel" : "hover:bg-panel/60"}`}
             >
               Desk
             </Link>
@@ -49,7 +49,7 @@ export function AppHeader({ user, tab, seated = false }: AppHeaderProps) {
             <span
               role="link"
               aria-disabled="true"
-              className="flex cursor-not-allowed items-center px-5 text-muted"
+              className="flex cursor-not-allowed items-center px-4 text-muted sm:px-5"
               title="Pick a seat first"
             >
               Desk<span className="sr-only"> (pick a seat first)</span>
@@ -58,23 +58,23 @@ export function AppHeader({ user, tab, seated = false }: AppHeaderProps) {
           <Link
             href="/library"
             aria-current={tab === "library" ? "page" : undefined}
-            className={`flex items-center px-5 ${tab === "library" ? "bg-panel" : "hover:bg-panel/60"}`}
+            className={`flex items-center px-4 sm:px-5 ${tab === "library" ? "bg-panel" : "hover:bg-panel/60"}`}
           >
             Library
           </Link>
         </nav>
       )}
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
         {seated && (
           <form action={leaveSeat}>
-            <button className="h-14 rounded-full bg-panel px-5 shadow-lg transition hover:-translate-y-0.5 hover:bg-panel-active">
+            <button className="h-11 rounded-full bg-panel px-4 whitespace-nowrap shadow-lg sm:h-14 sm:px-5 transition hover:-translate-y-0.5 hover:bg-panel-active">
               End session
             </button>
           </form>
         )}
         <span
-          className="flex h-14 items-center gap-1.5 rounded-full bg-panel px-5 shadow-lg"
+          className="flex h-11 items-center gap-1.5 rounded-full bg-panel px-4 shadow-lg sm:h-14 sm:px-5"
           title="Coins"
         >
           <CoinIcon /> <span className="tabular-nums">{user.coins}</span>

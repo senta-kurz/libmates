@@ -123,7 +123,8 @@ async function LibraryContent({
       {seated ? <Heartbeat /> : <NudgeToasts />}
       {/* The chat exists only in the Community Room (SPECS.md §5.3). */}
       {inLounge && <ChatPanel />}
-      <QuestsButton />
+      {/* Phones: the open chat fills the bottom of the screen. */}
+      <QuestsButton className={inLounge ? "max-sm:hidden" : ""} />
       <RewardToasts />
       <AutoRefresh intervalMs={15_000} />
     </>

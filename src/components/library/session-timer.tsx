@@ -87,7 +87,7 @@ export function SessionTimer({ timer }: { timer: TimerData | null }) {
         aria-live="off"
       >
         <p className="text-sm">current study session</p>
-        <p className="text-4xl tabular-nums">{formatStudy(0)}</p>
+        <p className="text-3xl tabular-nums sm:text-4xl">{formatStudy(0)}</p>
       </div>
     );
   }
@@ -125,7 +125,7 @@ export function SessionTimer({ timer }: { timer: TimerData | null }) {
           {formatStudy(minutes)} studied
         </p>
         <p
-          className="text-4xl tabular-nums"
+          className="text-3xl tabular-nums sm:text-4xl"
           role="timer"
           aria-label="Time on break"
         >
@@ -151,7 +151,7 @@ export function SessionTimer({ timer }: { timer: TimerData | null }) {
           studied
         </p>
         <p
-          className="text-4xl tabular-nums"
+          className="text-3xl tabular-nums sm:text-4xl"
           role="timer"
           aria-label="Break time left"
         >
@@ -174,7 +174,9 @@ export function SessionTimer({ timer }: { timer: TimerData | null }) {
       <div className="flex items-start justify-between gap-4">
         <div role="timer" aria-live="off">
           <p className="text-sm">current study session</p>
-          <p className="text-4xl tabular-nums">{formatStudy(minutes)}</p>
+          <p className="text-3xl tabular-nums sm:text-4xl">
+            {formatStudy(minutes)}
+          </p>
         </div>
         <button
           type="button"

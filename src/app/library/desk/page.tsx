@@ -89,7 +89,8 @@ async function DeskContent() {
       </div>
 
       <Heartbeat />
-      <QuestsButton />
+      {/* Phones: above the "studying now" strip under the desk. */}
+      <QuestsButton className="max-lg:bottom-28" />
       <RewardToasts />
       <AutoRefresh />
     </>

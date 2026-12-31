@@ -133,19 +133,19 @@ export default function Home({ searchParams }: PageProps<"/">) {
       id="main"
       className="flex flex-1 flex-col gap-6 bg-gradient-to-b from-night-bg to-night-bg-2 p-4 sm:p-8"
     >
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between gap-2">
         <p
           translate="no"
-          className="rounded-2xl bg-panel px-5 py-2 text-3xl shadow-lg"
+          className="rounded-2xl bg-panel px-4 py-2 text-2xl shadow-lg sm:px-5 sm:text-3xl"
         >
           LibMates
         </p>
         <div className="flex items-center gap-3">
           <Link
             href="/settings"
-            className="flex items-center gap-2 rounded-full bg-panel px-5 py-2.5 shadow-md transition hover:-translate-y-0.5 hover:bg-panel-active"
+            className="flex items-center gap-2 rounded-full bg-panel px-3 py-2.5 shadow-md transition hover:-translate-y-0.5 hover:bg-panel-active sm:px-5"
           >
-            <SettingsIcon /> Settings
+            <SettingsIcon /> <span className="max-sm:sr-only">Settings</span>
           </Link>
           <SignOutButton />
         </div>
